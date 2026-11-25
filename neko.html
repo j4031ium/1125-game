@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>キャットタワー猫パンチ！</title>
+  <style>
+    :root {
+      --bg-outer: #f6ede2;
+      --card-bg: #fffaf3;
+      --ink: #5a4236;
+      --ink-soft: #8c6d5c;
+      --accent: #ff8c7a;
+      --accent-hover: #ff7560;
+      --accent-2: #ffb86c;
+      --border: #e6d3c1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 35%, #fff7ed 0%, var(--bg-outer) 75%, #eadbc9 100%);
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .page-wrap {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .game-stage {
+      position: relative;
+      width: min(960px, 100%, calc((100dvh - 70px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      background: #fff8ef;
+      border-radius: 22px;
+      border: 4px solid var(--border);
+      box-shadow: 0 18px 40px rgba(90, 66, 54, 0.14), 0 4px 12px rgba(90, 66, 54, 0.08);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* 上部操作ボタン（HTMLオーバーレイで押しやすく） */
+    .top-controls {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: rgba(255, 250, 243, 0.92);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 8px rgba(90, 66, 54, 0.08);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* タイトル / ゲームオーバー オーバーレイ */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 247, 237, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 15;
+      padding: 16px;
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel {
+      width: min(470px, 94%);
+      background: var(--card-bg);
+      border: 3px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 24px 22px;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(90, 66, 54, 0.14);
+    }
+
+    .panel h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 3.2vw, 28px);
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .panel .subtitle {
+      margin: 0 0 14px;
+      font-size: clamp(12px, 1.8vw, 14px);
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+
+    .cat-picker-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .cat-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cat-option {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cat-option:hover {
+      transform: translateY(-2px);
+    }
+
+    .cat-option.active {
+      border-color: var(--accent);
+      background: #fff2ee;
+      box-shadow: 0 4px 10px rgba(255, 140, 122, 0.22);
+    }
+
+    .cat-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(90, 66, 54, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #ff9988 0%, var(--accent) 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(15px, 2.2vw, 18px);
+      font-weight: 800;
+      padding: 11px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #d96b59, 0 8px 18px rgba(255, 140, 122, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .primary-btn:hover {
+      background: linear-gradient(180deg, #ffa394 0%, var(--accent-hover) 100%);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #d96b59, 0 4px 10px rgba(255, 140, 122, 0.28);
+    }
+
+    .tips-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+
+    .tip-pill {
+      background: #f9efe3;
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .stat-box {
+      background: #fdf4e8;
+      border: 2px solid #f0dfcc;
+      border-radius: 14px;
+      padding: 8px 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: clamp(17px, 2.5vw, 22px);
+      font-weight: 800;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .new-record-badge {
+      display: inline-block;
+      background: #ffcf5c;
+      color: #6b4300;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .footer-hint {
+      font-size: 12px;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap {
+        padding: 6px;
+        gap: 6px;
+      }
+      .game-stage {
+        width: 100%;
+        border-radius: 14px;
+        border-width: 3px;
+      }
+      .panel {
+        padding: 14px 14px 16px;
+        border-radius: 18px;
+      }
+      .cat-picker {
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .top-controls {
+        top: 8px;
+        right: 8px;
+      }
+      .icon-btn {
+        padding: 4px 9px;
+        font-size: 11px;
+      }
+      .footer-hint {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="game-stage" id="gameStage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="キャットタワー猫パンチゲーム"></canvas>
+
+      <div class="top-controls">
+        <button type="button" class="icon-btn" id="soundBtn" aria-label="サウンド切替">🔊 音あり</button>
+      </div>
+
+      <!-- タイトル画面 -->
+      <div class="overlay" id="titleOverlay">
+        <div class="panel">
+          <h1>🐾 キャットタワー猫パンチ！</h1>
+          <p class="subtitle">
+            左下から飛んでくるボールが、猫の前の<strong>点線の円</strong>に入ったら<br />
+            クリック（タップ／Space）で猫パンチ！
+          </p>
+
+          <div class="cat-picker-label">あそぶ猫ちゃんをえらんでね</div>
+          <div class="cat-picker" id="catPicker">
+            <button type="button" class="cat-option active" data-cat="calico">
+              <span class="cat-swatch" style="background: linear-gradient(135deg, #fffdf9 40%, #f59c42 40% 72%, #4e423d 72%);"></span>
+              <span>三毛猫</span>
+            </button>
+            <button type="button" class="cat-option" data-cat="orange">
+              <span class="cat-swatch" style="background: linear-gradient(135deg, #f8a855 55%, #ffe0b5 55%);"></span>
+              <span>茶トラ</span>
+            </button>
+            <button type="button" class="cat-option" data-cat="white">
+              <span class="cat-swatch" style="background: #fffdfb;"></span>
+              <span>白猫</span>
+            </button>
+            <button type="button" class="cat-option" data-cat="black">
+              <span class="cat-swatch" style="background: #3f3b44;"></span>
+              <span>黒猫</span>
+            </button>
+          </div>
+
+          <button type="button" class="primary-btn" id="startBtn">あそぶ！</button>
+
+          <div class="tips-row">
+            <span class="tip-pill">🐟 ライフ 5回まで</span>
+            <span class="tip-pill">✨ 金の毛糸玉は回復＆高得点</span>
+            <span class="tip-pill">⚠️ 空振りは少し硬直</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ゲームオーバー画面 -->
+      <div class="overlay hidden" id="gameoverOverlay">
+        <div class="panel">
+          <div class="new-record-badge hidden" id="newRecordBadge">👑 ハイスコア更新！</div>
+          <h1 id="resultTitle">おつかれさまにゃ！</h1>
+          <p class="subtitle" id="resultComment">またおもちゃで遊ぼうね♪</p>
+
+          <div class="result-stats">
+            <div class="stat-box">
+              <div class="stat-label">スコア</div>
+              <div class="stat-value" id="finalScore">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">最大コンボ</div>
+              <div class="stat-value" id="finalCombo">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">ベスト記録</div>
+              <div class="stat-value" id="bestScore">0</div>
+            </div>
+          </div>
+
+          <button type="button" class="primary-btn" id="retryBtn">もういちど！</button>
+          <div style="margin-top: 10px;">
+            <button type="button" class="icon-btn" id="backTitleBtn">🐾 猫ちゃんを変える</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-hint">
+      操作：画面のどこをクリック／タップ（または Space / Enter キー）でも猫パンチできます
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 定数・設定
+      // ============================================================
+      const LOGICAL_W = 960;
+      const LOGICAL_H = 540;
+      const STORAGE_KEY = 'neko_tower_punch_highscore_v1';
+
+      const CAT_POS = { x: 815, y: 226 };          // 最上段台座の上（お尻の位置）
+      const PUNCH_ZONE = { x: 695, y: 196, r: 62, perfectR: 26 };
+      const BASKET_POS = { x: 96, y: 444 };        // ボール発射口（左下バスケット）
+      const FLOOR_Y = 472;
+      const MISS_X = 778;                          // このXを超えると猫に当たってミス
+      const MAX_LIVES = 5;
+
+      const PUNCH_ANIM_DURATION = 0.16;            // 猫パンチが伸びて戻る見た目時間
+      const PUNCH_COOLDOWN_HIT = 0.14;             // 当たった時の次打までの短い間隔
+      const PUNCH_COOLDOWN_MISS = 0.44;            // 空振り時の短い硬直
+
+      const CAT_PALETTES = {
+        calico: {
+          name: '三毛猫',
+          body: '#fffaf2',
+          belly: '#ffffff',
+          patch1: '#f2994a',
+          patch2: '#4d4039',
+          earInner: '#ffb6b9',
+          nose: '#ff8e96',
+          eye: '#4b382a',
+          paw: '#fffaf2',
+          pad: '#ffa4ad',
+          stripe: null,
+        },
+        orange: {
+          name: '茶トラ',
+          body: '#f7a54f',
+          belly: '#fff0d8',
+          patch1: '#df7d28',
+          patch2: null,
+          earInner: '#ffb3ab',
+          nose: '#f07c86',
+          eye: '#4b382a',
+          paw: '#fff0d8',
+          pad: '#ff9ea7',
+          stripe: '#d87624',
+        },
+        white: {
+          name: '白猫',
+          body: '#ffffff',
+          belly: '#fff7fa',
+          patch1: null,
+          patch2: null,
+          earInner: '#ffb7c3',
+          nose: '#ff96a3',
+          eye: '#5a8fd6',
+          paw: '#ffffff',
+          pad: '#ffabb7',
+          stripe: null,
+        },
+        black: {
+          name: '黒猫',
+          body: '#413c46',
+          belly: '#524c58',
+          patch1: null,
+          patch2: null,
+          earInner: '#d88c9a',
+          nose: '#e68c99',
+          eye: '#ffd45e',
+          paw: '#413c46',
+          pad: '#f298a8',
+          stripe: null,
+        },
+      };
+
+      // ============================================================
+      // Web Audio API 効果音エンジン（外部ファイル不要）
+      // ============================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.16, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        whiff() {
+          this.playTone(340, 170, 0.11, 'triangle', 0.11);
+        }
+
+        hitGood() {
+          this.playTone(380, 620, 0.09, 'sine', 0.18);
+          this.playTone(540, 420, 0.11, 'triangle', 0.1, 0.03);
+        }
+
+        hitPerfect() {
+          this.playTone(523.25, 783.99, 0.1, 'sine', 0.19);
+          this.playTone(783.99, 1046.5, 0.14, 'triangle', 0.14, 0.05);
+        }
+
+        hitGold() {
+          this.playTone(659.25, 659.25, 0.09, 'sine', 0.15, 0);
+          this.playTone(783.99, 783.99, 0.09, 'sine', 0.15, 0.07);
+          this.playTone(1046.5, 1318.5, 0.2, 'triangle', 0.17, 0.14);
+        }
+
+        miss() {
+          this.playTone(340, 180, 0.24, 'sawtooth', 0.07);
+          this.playTone(260, 150, 0.24, 'sine', 0.12, 0.03);
+        }
+
+        start() {
+          this.playTone(520, 740, 0.1, 'sine', 0.13, 0);
+          this.playTone(660, 920, 0.14, 'sine', 0.14, 0.09);
+        }
+
+        gameover() {
+          this.playTone(440, 392, 0.18, 'sine', 0.13, 0);
+          this.playTone(392, 329.6, 0.22, 'sine', 0.13, 0.16);
+          this.playTone(329.6, 261.6, 0.34, 'sine', 0.13, 0.34);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // ============================================================
+      // DOM参照 & Canvas準備
+      // ============================================================
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const titleOverlay = document.getElementById('titleOverlay');
+      const gameoverOverlay = document.getElementById('gameoverOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      const backTitleBtn = document.getElementById('backTitleBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const catPicker = document.getElementById('catPicker');
+
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalComboEl = document.getElementById('finalCombo');
+      const bestScoreEl = document.getElementById('bestScore');
+      const newRecordBadgeEl = document.getElementById('newRecordBadge');
+      const resultTitleEl = document.getElementById('resultTitle');
+      const resultCommentEl = document.getElementById('resultComment');
+
+      function setupHiDPI() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = LOGICAL_W * dpr;
+        canvas.height = LOGICAL_H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      setupHiDPI();
+      window.addEventListener('resize', setupHiDPI);
+
+      // ============================================================
+      // ゲーム状態
+      // ============================================================
+      let highScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+
+      const state = {
+        mode: 'title', // 'title' | 'playing' | 'gameover'
+        catType: 'calico',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        lives: MAX_LIVES,
+        defeated: 0,
+        elapsed: 0,
+        spawnTimer: 0.7,
+        nextSpawnInterval: 1.65,
+        balls: [],
+        fallenBalls: [],
+        particles: [],
+        popups: [],
+        // 猫状態
+        punchTimer: 0,        // > 0 の間パンチアニメ中
+        cooldownTimer: 0,     // > 0 の間次のパンチ不可
+        cooldownMax: PUNCH_COOLDOWN_HIT,
+        lastPunchMissed: false,
+        catMood: 'idle',      // 'idle' | 'happy' | 'hurt' | 'tired'
+        catMoodTimer: 0,
+        blinkTimer: 2.5,
+        isBlinking: false,
+        basketBounce: 0,      // 発射時にカゴがぽよんと弾む
+        zoneFlash: 0,         // パンチヒット時にリングが光る
+        screenShake: 0,
+      };
+
+      // ============================================================
+      // ボール生成ロジック
+      // ============================================================
+      const YARN_COLORS = ['#ff8fa3', '#6ec6ff', '#ffd166', '#b39ddb'];
+
+      function pickBallSpec() {
+        const diff = Math.min(1, state.defeated / 45);
+        const r = Math.random();
+
+        // 金の毛糸玉（レア：回復＆高得点、逃してもライフは減らないボーナス）
+        if (state.defeated >= 4 && r < 0.085) {
+          return {
+            kind: 'gold',
+            radius: 21,
+            color: '#ffd447',
+            accent: '#fff5b8',
+            gravity: 250,
+            flightTime: 1.38 - diff * 0.22,
+            baseScore: 250,
+            isBonus: true,
+          };
+        }
+
+        // ピンポン玉（速め・直線寄り）
+        if (state.defeated >= 3 && r < 0.34) {
+          return {
+            kind: 'pingpong',
+            radius: 15,
+            color: Math.random() < 0.5 ? '#fffdf8' : '#ffb35c',
+            accent: '#ffe8c7',
+            gravity: 95 + Math.random() * 45,
+            flightTime: 1.15 - diff * 0.28 + Math.random() * 0.14,
+            baseScore: 80,
+            isBonus: false,
+          };
+        }
+
+        // 鈴入りボール（高めの山なり）
+        if (state.defeated >= 6 && r < 0.56) {
+          return {
+            kind: 'bell',
+            radius: 23,
+            color: Math.random() < 0.5 ? '#8be0b8' : '#a8c6ff',
+            accent: '#ffffff',
+            gravity: 340 + Math.random() * 55,
+            flightTime: 1.62 - diff * 0.25 + Math.random() * 0.15,
+            baseScore: 70,
+            isBonus: false,
+          };
+        }
+
+        // 基本の毛糸玉
+        const color = YARN_COLORS[Math.floor(Math.random() * YARN_COLORS.length)];
+        return {
+          kind: 'yarn',
+          radius: 21,
+          color,
+          accent: '#ffffff',
+          gravity: 230 + Math.random() * 60,
+          flightTime: 1.56 - diff * 0.32 + Math.random() * 0.16,
+          baseScore: 50,
+          isBonus: false,
+        };
+      }
+
+      function spawnBall() {
+        const spec = pickBallSpec();
+        const x0 = BASKET_POS.x + 8;
+        const y0 = BASKET_POS.y - 10;
+
+        // パンチゾーンの中心付近を通過するように初速を逆算
+        const targetPx = PUNCH_ZONE.x + (Math.random() * 14 - 7);
+        const targetPy = PUNCH_ZONE.y + (Math.random() * 34 - 17);
+        const T = Math.max(0.78, spec.flightTime);
+        const g = spec.gravity;
+
+        const vx = (targetPx - x0) / T;
+        let vy = (targetPy - y0 - 0.5 * g * T * T) / T;
+
+        // 最高点が画面天井からはみ出さないように軽く安全調整
+        const peakTime = -vy / g;
+        if (peakTime > 0 && peakTime < T) {
+          const peakY = y0 + vy * peakTime + 0.5 * g * peakTime * peakTime;
+          if (peakY < 58) {
+            // 重力を少し抑えて軌道を低めに再計算
+            const safeG = g * 0.72;
+            vy = (targetPy - y0 - 0.5 * safeG * T * T) / T;
+            spec.gravity = safeG;
+          }
+        }
+
+        state.balls.push({
+          ...spec,
+          x: x0,
+          y: y0,
+          vx,
+          vy,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 4),
+          trail: [],
+        });
+
+        state.basketBounce = 1.0;
+      }
+
+      // ============================================================
+      // パーティクル・ポップ文字
+      // ============================================================
+      function addHitParticles(x, y, color, isPerfect, isGold) {
+        const count = isGold ? 18 : isPerfect ? 14 : 9;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 70 + Math.random() * (isPerfect ? 190 : 120);
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed - 40,
+            vy: Math.sin(angle) * speed - 40,
+            size: isPerfect ? 5 + Math.random() * 5 : 4 + Math.random() * 4,
+            color: isGold ? '#ffd84d' : (i % 2 === 0 ? color : '#fff4a3'),
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            shape: isPerfect && i % 3 === 0 ? 'star' : 'circle',
+          });
+        }
+      }
+
+      function addPopup(x, y, text, color = '#ff6b5a', scale = 1) {
+        state.popups.push({
+          x,
+          y,
+          vy: -52,
+          text,
+          color,
+          scale,
+          life: 0.85,
+          maxLife: 0.85,
+        });
+      }
+
+      // ============================================================
+      // 猫パンチ実行
+      // ============================================================
+      function triggerPunch() {
+        if (state.mode !== 'playing') return;
+        if (state.cooldownTimer > 0) return;
+
+        state.punchTimer = PUNCH_ANIM_DURATION;
+
+        // パンチゾーン内のボールを探す（中心に近いもの優先、複数重なっていれば全部叩けて爽快）
+        const hitList = [];
+        for (let i = state.balls.length - 1; i >= 0; i--) {
+          const b = state.balls[i];
+          const dx = b.x - PUNCH_ZONE.x;
+          const dy = b.y - PUNCH_ZONE.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= PUNCH_ZONE.r + b.radius * 0.65) {
+            hitList.push({ index: i, ball: b, dist });
+          }
+        }
+
+        if (hitList.length === 0) {
+          // 空振り：短い硬直＋コンボ途切れ（ライフは減らない）
+          state.cooldownTimer = PUNCH_COOLDOWN_MISS;
+          state.cooldownMax = PUNCH_COOLDOWN_MISS;
+          state.lastPunchMissed = true;
+          if (state.combo > 0) {
+            addPopup(PUNCH_ZONE.x, PUNCH_ZONE.y - 36, 'スカッ…', '#8c6d5c', 0.9);
+          } else {
+            addPopup(PUNCH_ZONE.x - 10, PUNCH_ZONE.y - 25, 'スカッ', '#9e8476', 0.82);
+          }
+          state.combo = 0;
+          sound.whiff();
+          return;
+        }
+
+        // ヒット成功！
+        state.cooldownTimer = PUNCH_COOLDOWN_HIT;
+        state.cooldownMax = PUNCH_COOLDOWN_HIT;
+        state.lastPunchMissed = false;
+        state.zoneFlash = 1.0;
+
+        let anyPerfect = false;
+        let anyGold = false;
+
+        // 後ろのインデックスから削除するため降順処理（hitList は既に降順）
+        for (const item of hitList) {
+          const b = item.ball;
+          state.balls.splice(item.index, 1);
+
+          const isPerfect = item.dist <= PUNCH_ZONE.perfectR + b.radius * 0.35;
+          if (isPerfect) anyPerfect = true;
+          if (b.kind === 'gold') anyGold = true;
+
+          state.combo += 1;
+          state.defeated += 1;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+          const comboMult = 1 + Math.min(state.combo - 1, 15) * 0.1;
+          const perfectMult = isPerfect ? 2 : 1;
+          const gained = Math.round(b.baseScore * perfectMult * comboMult);
+          state.score += gained;
+
+          // 回復処理（金の毛糸玉）
+          if (b.kind === 'gold' && state.lives < MAX_LIVES) {
+            state.lives += 1;
+            addPopup(b.x, b.y - 52, '🐟 +1 かいふく！', '#e68a00', 1.08);
+          }
+
+          // 跳ね返って落ちるボールを追加
+          state.fallenBalls.push({
+            ...b,
+            vx: isPerfect ? -(360 + Math.random() * 120) : -(200 + Math.random() * 90),
+            vy: isPerfect ? -(120 + Math.random() * 80) : 90 + Math.random() * 70,
+            gravity: 950,
+            rotSpeed: -(10 + Math.random() * 8),
+            alpha: 1,
+            bounces: 0,
+          });
+
+          addHitParticles(b.x, b.y, b.color, isPerfect, b.kind === 'gold');
+
+          if (b.kind === 'gold') {
+            addPopup(b.x, b.y - 24, `✨ +${gained}`, '#e08900', 1.2);
+          } else if (isPerfect) {
+            addPopup(b.x, b.y - 24, `にゃイス！ +${gained}`, '#ff5e4d', 1.15);
+          } else {
+            addPopup(b.x, b.y - 20, `ポコッ +${gained}`, '#e67e50', 0.96);
+          }
+        }
+
+        state.catMood = 'happy';
+        state.catMoodTimer = 0.45;
+        if (anyPerfect) state.screenShake = 4;
+
+        if (anyGold) {
+          sound.hitGold();
+        } else if (anyPerfect) {
+          sound.hitPerfect();
+        } else {
+          sound.hitGood();
+        }
+      }
+
+      // ============================================================
+      // ゲーム制御
+      // ============================================================
+      function startGame() {
+        sound.ensure();
+        sound.start();
+
+        state.mode = 'playing';
+        state.score = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.lives = MAX_LIVES;
+        state.defeated = 0;
+        state.elapsed = 0;
+        state.spawnTimer = 0.55;
+        state.nextSpawnInterval = 1.65;
+        state.balls = [];
+        state.fallenBalls = [];
+        state.particles = [];
+        state.popups = [];
+        state.punchTimer = 0;
+        state.cooldownTimer = 0;
+        state.lastPunchMissed = false;
+        state.catMood = 'idle';
+        state.catMoodTimer = 0;
+        state.zoneFlash = 0;
+        state.screenShake = 0;
+
+        titleOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+      }
+
+      function endGame() {
+        state.mode = 'gameover';
+        state.catMood = 'tired';
+        sound.gameover();
+
+        const isNewRecord = state.score > highScore && state.score > 0;
+        if (isNewRecord) {
+          highScore = state.score;
+          localStorage.setItem(STORAGE_KEY, String(highScore));
+        }
+
+        finalScoreEl.textContent = state.score.toLocaleString();
+        finalComboEl.textContent = String(state.maxCombo);
+        bestScoreEl.textContent = highScore.toLocaleString();
+        newRecordBadgeEl.classList.toggle('hidden', !isNewRecord);
+
+        if (state.score >= 3000) {
+          resultTitleEl.textContent = '伝説のパンチ猫にゃ！';
+          resultCommentEl.textContent = 'どんなおもちゃも一撃必殺だったにゃ〜✨';
+        } else if (state.score >= 1200) {
+          resultTitleEl.textContent = 'すごい動体視力にゃ！';
+          resultCommentEl.textContent = 'おさかな山盛りでお祝いだにゃ♪';
+        } else {
+          resultTitleEl.textContent = 'おつかれさまにゃ！';
+          resultCommentEl.textContent = '点線の円に入った瞬間にタップするといい感じにゃ🐾';
+        }
+
+        gameoverOverlay.classList.remove('hidden');
+      }
+
+      // ============================================================
+      // イベントリスナー
+      // ============================================================
+      catPicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-option');
+        if (!btn) return;
+        const type = btn.dataset.cat;
+        if (!CAT_PALETTES[type]) return;
+        state.catType = type;
+        catPicker.querySelectorAll('.cat-option').forEach((el) => {
+          el.classList.toggle('active', el === btn);
+        });
+      });
+
+      startBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+
+      retryBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startGame();
+      });
+
+      backTitleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.mode = 'title';
+        state.balls = [];
+        state.fallenBalls = [];
+        state.catMood = 'idle';
+        gameoverOverlay.classList.add('hidden');
+        titleOverlay.classList.remove('hidden');
+      });
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sound.enabled = !sound.enabled;
+        soundBtn.textContent = sound.enabled ? '🔊 音あり' : '🔇 ミュート';
+        if (sound.enabled) {
+          sound.ensure();
+          sound.hitGood();
+        }
+      });
+
+      // PCクリック & スマホタップ（pointerdown で即応）
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerPunch();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (state.mode === 'playing') {
+            e.preventDefault();
+            triggerPunch();
+          }
+        }
+      });
+
+      // ============================================================
+      // 更新ループ
+      // ============================================================
+      function update(dt) {
+        state.elapsed += dt;
+
+        // まばたき
+        state.blinkTimer -= dt;
+        if (state.blinkTimer <= 0) {
+          if (state.isBlinking) {
+            state.isBlinking = false;
+            state.blinkTimer = 2.2 + Math.random() * 2.8;
+          } else {
+            state.isBlinking = true;
+            state.blinkTimer = 0.13;
+          }
+        }
+
+        if (state.punchTimer > 0) state.punchTimer = Math.max(0, state.punchTimer - dt);
+        if (state.cooldownTimer > 0) state.cooldownTimer = Math.max(0, state.cooldownTimer - dt);
+        if (state.basketBounce > 0) state.basketBounce = Math.max(0, state.basketBounce - dt * 4.5);
+        if (state.zoneFlash > 0) state.zoneFlash = Math.max(0, state.zoneFlash - dt * 3.5);
+        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 28);
+
+        if (state.catMoodTimer > 0) {
+          state.catMoodTimer -= dt;
+          if (state.catMoodTimer <= 0 && state.mode === 'playing') {
+            state.catMood = 'idle';
+          }
+        }
+
+        if (state.mode === 'playing') {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            spawnBall();
+            // 徐々にテンポアップ（最小0.72秒まで、少しランダム幅を持たせる）
+            const diff = Math.min(1, state.defeated / 40);
+            const baseInterval = 1.65 - diff * 0.78;
+            state.nextSpawnInterval = Math.max(0.7, baseInterval + (Math.random() * 0.34 - 0.17));
+            state.spawnTimer = state.nextSpawnInterval;
+          }
+
+          // 飛来中のボール更新
+          for (let i = state.balls.length - 1; i >= 0; i--) {
+            const b = state.balls[i];
+            b.trail.push({ x: b.x, y: b.y });
+            if (b.trail.length > 7) b.trail.shift();
+
+            b.vy += b.gravity * dt;
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+            b.rot += b.rotSpeed * dt;
+
+            // 猫の元に到達（見逃しミス）
+            if (b.x >= MISS_X || b.x > LOGICAL_W + 30 || b.y > LOGICAL_H + 30) {
+              state.balls.splice(i, 1);
+
+              if (!b.isBonus) {
+                state.lives -= 1;
+                state.combo = 0;
+                state.catMood = 'hurt';
+                state.catMoodTimer = 0.55;
+                state.screenShake = 6;
+                sound.miss();
+
+                // 当たって軽く跳ね返る表現
+                state.fallenBalls.push({
+                  ...b,
+                  vx: -90,
+                  vy: -80,
+                  gravity: 850,
+                  rotSpeed: -4,
+                  alpha: 0.85,
+                  bounces: 0,
+                });
+
+                addPopup(CAT_POS.x - 45, CAT_POS.y - 75, 'うにゃっ！', '#d9534f', 1.05);
+
+                if (state.lives <= 0) {
+                  endGame();
+                  break;
+                }
+              } else {
+                addPopup(CAT_POS.x - 40, CAT_POS.y - 75, 'あ〜っ…', '#b8860b', 0.9);
+              }
+            }
+          }
+        }
+
+        // 叩き落とされたボール（床バウンド＆フェードアウト）
+        for (let i = state.fallenBalls.length - 1; i >= 0; i--) {
+          const fb = state.fallenBalls[i];
+          fb.vy += fb.gravity * dt;
+          fb.x += fb.vx * dt;
+          fb.y += fb.vy * dt;
+          fb.rot += fb.rotSpeed * dt;
+
+          if (fb.y + fb.radius >= FLOOR_Y) {
+            fb.y = FLOOR_Y - fb.radius;
+            fb.vy = -Math.abs(fb.vy) * 0.48;
+            fb.vx *= 0.82;
+            fb.bounces += 1;
+          }
+
+          if (fb.bounces >= 2 || fb.x < -50) {
+            fb.alpha -= dt * 2.2;
+          }
+          if (fb.alpha <= 0) {
+            state.fallenBalls.splice(i, 1);
+          }
+        }
+
+        // パーティクル更新
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.vy += 260 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // ポップ文字更新
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y += pop.vy * dt;
+          pop.vy *= 0.94;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+      }
+
+      // ============================================================
+      // 描画ヘルパー
+      // ============================================================
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function drawRoomBackground() {
+        // 壁
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+        wallGrad.addColorStop(0, '#fffaf1');
+        wallGrad.addColorStop(1, '#f9ebd9');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, LOGICAL_W, FLOOR_Y);
+
+        // 左の窓（日差しと青空）
+        ctx.save();
+        drawRoundedRect(78, 62, 165, 195, 14);
+        ctx.fillStyle = '#dff2ff';
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#e5c9ad';
+        ctx.stroke();
+
+        // 窓の中の雲
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(135, 130, 18, 0, Math.PI * 2);
+        ctx.arc(155, 124, 22, 0, Math.PI * 2);
+        ctx.arc(177, 132, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 窓枠クロス
+        ctx.strokeStyle = '#e5c9ad';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(160, 62);
+        ctx.lineTo(160, 257);
+        ctx.moveTo(78, 160);
+        ctx.lineTo(243, 160);
+        ctx.stroke();
+
+        // 優しい光の帯
+        const sunGrad = ctx.createLinearGradient(100, 100, 480, FLOOR_Y);
+        sunGrad.addColorStop(0, 'rgba(255, 246, 204, 0.34)');
+        sunGrad.addColorStop(1, 'rgba(255, 246, 204, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.moveTo(82, 255);
+        ctx.lineTo(240, 255);
+        ctx.lineTo(540, FLOOR_Y);
+        ctx.lineTo(200, FLOOR_Y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 壁の額縁（小さな肉球アート）
+        ctx.save();
+        drawRoundedRect(345, 92, 74, 86, 8);
+        ctx.fillStyle = '#fffdf8';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#d7b494';
+        ctx.stroke();
+        ctx.fillStyle = '#f4a8a8';
+        ctx.beginPath();
+        ctx.ellipse(382, 142, 12, 10, 0, 0, Math.PI * 2);
+        ctx.arc(369, 126, 4.5, 0, Math.PI * 2);
+        ctx.arc(382, 121, 4.5, 0, Math.PI * 2);
+        ctx.arc(395, 126, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 観葉植物（中央やや左）
+        ctx.save();
+        const potX = 310;
+        const potY = FLOOR_Y;
+        ctx.fillStyle = '#8ec58e';
+        const leaves = [
+          [-18, -72, -0.5, 14, 34],
+          [0, -84, 0.05, 15, 38],
+          [20, -70, 0.55, 14, 32],
+          [-26, -52, -0.8, 11, 25],
+          [26, -54, 0.8, 11, 25],
+        ];
+        for (const [lx, ly, rot, rx, ry] of leaves) {
+          ctx.save();
+          ctx.translate(potX + lx, potY + ly);
+          ctx.rotate(rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        // 植木鉢
+        ctx.fillStyle = '#d98a6c';
+        ctx.beginPath();
+        ctx.moveTo(potX - 24, potY - 40);
+        ctx.lineTo(potX + 24, potY - 40);
+        ctx.lineTo(potX + 18, potY);
+        ctx.lineTo(potX - 18, potY);
+        ctx.closePath();
+        ctx.fill();
+        drawRoundedRect(potX - 27, potY - 46, 54, 10, 4);
+        ctx.fillStyle = '#e59b7d';
+        ctx.fill();
+        ctx.restore();
+
+        // 巾木
+        ctx.fillStyle = '#e4cab1';
+        ctx.fillRect(0, FLOOR_Y - 10, LOGICAL_W, 10);
+
+        // フローリング
+        const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, LOGICAL_H);
+        floorGrad.addColorStop(0, '#e6c39c');
+        floorGrad.addColorStop(1, '#d3aa7e');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, FLOOR_Y, LOGICAL_W, LOGICAL_H - FLOOR_Y);
+
+        // フローリングの線
+        ctx.strokeStyle = 'rgba(138, 95, 58, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, FLOOR_Y + 22);
+        ctx.lineTo(LOGICAL_W, FLOOR_Y + 22);
+        ctx.moveTo(0, FLOOR_Y + 46);
+        ctx.lineTo(LOGICAL_W, FLOOR_Y + 46);
+        ctx.stroke();
+
+        // パステルラグ
+        ctx.save();
+        ctx.fillStyle = '#fce3d7';
+        ctx.strokeStyle = '#f5cab8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(475, FLOOR_Y + 30, 210, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawToyBasket() {
+        const bounceScale = 1 + state.basketBounce * 0.1;
+        ctx.save();
+        ctx.translate(BASKET_POS.x, FLOOR_Y);
+        ctx.scale(bounceScale, 2 - bounceScale);
+
+        // 影
+        ctx.fillStyle = 'rgba(90, 66, 54, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 54, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // カゴの中の予備ボールちら見え
+        ctx.fillStyle = '#ff9bb0';
+        ctx.beginPath();
+        ctx.arc(-18, -42, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(14, -44, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // カゴ本体
+        ctx.fillStyle = '#cfa071';
+        ctx.strokeStyle = '#a87b51';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-48, -44);
+        ctx.lineTo(48, -44);
+        ctx.lineTo(36, 0);
+        ctx.lineTo(-36, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 編み目模様
+        ctx.strokeStyle = 'rgba(130, 86, 48, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-43, -29);
+        ctx.lineTo(43, -29);
+        ctx.moveTo(-39, -14);
+        ctx.lineTo(39, -14);
+        ctx.stroke();
+
+        // カゴのフチ
+        drawRoundedRect(-52, -52, 104, 12, 6);
+        ctx.fillStyle = '#deb182';
+        ctx.fill();
+        ctx.strokeStyle = '#a87b51';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawCatTower() {
+        ctx.save();
+
+        // 影
+        ctx.fillStyle = 'rgba(90, 66, 54, 0.14)';
+        ctx.beginPath();
+        ctx.ellipse(825, FLOOR_Y + 4, 105, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 麻紐ポール描画ヘルパー
+        const drawPost = (x, topY, bottomY, width = 22) => {
+          ctx.fillStyle = '#dfc39d';
+          ctx.strokeStyle = '#b9976c';
+          ctx.lineWidth = 2;
+          ctx.fillRect(x - width / 2, topY, width, bottomY - topY);
+          ctx.strokeRect(x - width / 2, topY, width, bottomY - topY);
+
+          ctx.strokeStyle = 'rgba(155, 118, 72, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let y = topY + 8; y < bottomY - 4; y += 9) {
+            ctx.moveTo(x - width / 2 + 2, y);
+            ctx.lineTo(x + width / 2 - 2, y + 3);
+          }
+          ctx.stroke();
+        };
+
+        // ポール
+        drawPost(785, 368, FLOOR_Y - 12);
+        drawPost(868, 296, FLOOR_Y - 12);
+        drawPost(822, 232, 368);
+
+        // 土台
+        drawRoundedRect(732, FLOOR_Y - 22, 186, 24, 10);
+        ctx.fillStyle = '#f5e4d3';
+        ctx.fill();
+        ctx.strokeStyle = '#cfb49a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 下段ステップ（左）
+        drawRoundedRect(722, 358, 120, 20, 10);
+        ctx.fillStyle = '#fff5ea';
+        ctx.fill();
+        ctx.stroke();
+
+        // 中段ステップ（右）
+        drawRoundedRect(796, 288, 116, 20, 10);
+        ctx.fillStyle = '#fff5ea';
+        ctx.fill();
+        ctx.stroke();
+
+        // 最上段のふかふかベッド台座
+        drawRoundedRect(752, 224, 134, 22, 11);
+        ctx.fillStyle = '#fff8f0';
+        ctx.fill();
+        ctx.stroke();
+
+        // ベッドのフチ（ピンクベージュのクッション）
+        drawRoundedRect(758, 214, 122, 16, 8);
+        ctx.fillStyle = '#fbd4c9';
+        ctx.fill();
+        ctx.strokeStyle = '#dba89b';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // ぶら下がりポンポンおもちゃ（中段の下）
+        const swing = Math.sin(state.elapsed * 2.4) * 5;
+        ctx.strokeStyle = '#c9a98c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(745, 378);
+        ctx.lineTo(745 + swing, 412);
+        ctx.stroke();
+        ctx.fillStyle = '#ffb5c2';
+        ctx.beginPath();
+        ctx.arc(745 + swing, 416, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawPunchZone() {
+        if (state.mode === 'title') return;
+
+        // ボールが近くにいたらゾーンを少し明るく
+        let nearBall = false;
+        for (const b of state.balls) {
+          const d = Math.hypot(b.x - PUNCH_ZONE.x, b.y - PUNCH_ZONE.y);
+          if (d <= PUNCH_ZONE.r + b.radius * 0.7) {
+            nearBall = true;
+            break;
+          }
+        }
+
+        ctx.save();
+        ctx.translate(PUNCH_ZONE.x, PUNCH_ZONE.y);
+
+        // 外側のリング
+        const flash = state.zoneFlash;
+        if (nearBall || flash > 0) {
+          ctx.fillStyle = flash > 0
+            ? `rgba(255, 160, 122, ${0.22 * flash})`
+            : 'rgba(255, 200, 120, 0.16)';
+          ctx.beginPath();
+          ctx.arc(0, 0, PUNCH_ZONE.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.setLineDash([8, 7]);
+        ctx.lineDashOffset = -state.elapsed * 18;
+        ctx.strokeStyle = nearBall
+          ? 'rgba(255, 118, 92, 0.85)'
+          : 'rgba(166, 128, 106, 0.45)';
+        ctx.lineWidth = nearBall ? 3 : 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, PUNCH_ZONE.r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // ジャスト中心の目安円
+        ctx.setLineDash([]);
+        ctx.strokeStyle = nearBall
+          ? 'rgba(255, 140, 105, 0.55)'
+          : 'rgba(166, 128, 106, 0.22)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, PUNCH_ZONE.perfectR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 中央の薄い肉球マーク
+        ctx.fillStyle = nearBall
+          ? 'rgba(255, 130, 110, 0.42)'
+          : 'rgba(180, 142, 120, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 7.5, 6, 0, 0, Math.PI * 2);
+        ctx.arc(-8, -5, 2.8, 0, Math.PI * 2);
+        ctx.arc(0, -8, 2.8, 0, Math.PI * 2);
+        ctx.arc(8, -5, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 空振りクールダウンインジケータ（短い硬直の見える化）
+        if (state.cooldownTimer > 0 && state.lastPunchMissed) {
+          const ratio = state.cooldownTimer / state.cooldownMax;
+          ctx.strokeStyle = 'rgba(130, 104, 92, 0.55)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, PUNCH_ZONE.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawCat() {
+        const pal = CAT_PALETTES[state.catType] || CAT_PALETTES.calico;
+        const t = state.elapsed;
+        const bob = state.catMood === 'tired' ? 2 : Math.sin(t * 3.1) * 1.8;
+
+        ctx.save();
+        ctx.translate(CAT_POS.x, CAT_POS.y + bob);
+
+        // しっぽ（ゆらゆら）
+        ctx.save();
+        ctx.translate(22, -16);
+        const tailAngle = Math.sin(t * 3.4) * 0.22;
+        ctx.rotate(tailAngle);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(26, -10, 28, -36);
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 16;
+        ctx.stroke();
+        ctx.strokeStyle = pal.patch2 || pal.body;
+        ctx.lineWidth = 11;
+        ctx.stroke();
+        ctx.restore();
+
+        // 体（丸みのあるお座り）
+        ctx.fillStyle = pal.body;
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 27, 29, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 体の模様（三毛）
+        if (pal.patch1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(0, -24, 27, 29, 0, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.fillStyle = pal.patch1;
+          ctx.beginPath();
+          ctx.arc(16, -26, 16, 0, Math.PI * 2);
+          ctx.fill();
+          if (pal.patch2) {
+            ctx.fillStyle = pal.patch2;
+            ctx.beginPath();
+            ctx.arc(-18, -16, 12, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 体の輪郭線
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 27, 29, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // お腹
+        ctx.fillStyle = pal.belly;
+        ctx.beginPath();
+        ctx.ellipse(-6, -20, 12, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 後ろ側（右）の前足
+        ctx.fillStyle = pal.paw;
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(-4, -3, 7, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 頭
+        ctx.save();
+        const headTilt = state.catMood === 'hurt' ? 0.12 : (state.punchTimer > 0 ? -0.1 : 0);
+        ctx.translate(-3, -57);
+        ctx.rotate(headTilt);
+
+        // 左耳・右耳
+        const drawEar = (ex, ey, angle, fillColor) => {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(angle);
+          ctx.fillStyle = fillColor;
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-11, 8);
+          ctx.lineTo(0, -16);
+          ctx.lineTo(11, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = pal.earInner;
+          ctx.beginPath();
+          ctx.moveTo(-6, 5);
+          ctx.lineTo(0, -9);
+          ctx.lineTo(6, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawEar(-18, -18, -0.35, pal.patch1 || pal.body);
+        drawEar(18, -18, 0.35, pal.patch2 || pal.body);
+
+        // 頭の輪郭（丸顔）
+        ctx.fillStyle = pal.body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 26, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 頭の模様
+        if (pal.patch1 || pal.stripe) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 26, 22, 0, 0, Math.PI * 2);
+          ctx.clip();
+          if (pal.patch1) {
+            ctx.fillStyle = pal.patch1;
+            ctx.beginPath();
+            ctx.arc(-18, -13, 14, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (pal.patch2) {
+            ctx.fillStyle = pal.patch2;
+            ctx.beginPath();
+            ctx.arc(17, -14, 13, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (pal.stripe) {
+            ctx.strokeStyle = pal.stripe;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-5, -20); ctx.lineTo(-5, -13);
+            ctx.moveTo(0, -21);  ctx.lineTo(0, -12);
+            ctx.moveTo(5, -20);  ctx.lineTo(5, -13);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 26, 22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // ほっぺ（ピンク）
+        ctx.fillStyle = 'rgba(255, 145, 160, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-15, 5, 4.5, 2.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(11, 5, 4.5, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 目（表情に応じて変える）
+        const eyeY = -1;
+        if (state.catMood === 'hurt') {
+          // びっくり > < 目
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-14, eyeY - 4); ctx.lineTo(-8, eyeY); ctx.lineTo(-14, eyeY + 4);
+          ctx.moveTo(10, eyeY - 4);  ctx.lineTo(4, eyeY);  ctx.lineTo(10, eyeY + 4);
+          ctx.stroke();
+        } else if (state.catMood === 'happy') {
+          // ご機嫌 ^ ^ 目
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(-11, eyeY + 2, 5, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(7, eyeY + 2, 5, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else if (state.isBlinking || state.catMood === 'tired') {
+          // 閉じ目
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 2.3;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-15, eyeY + 1); ctx.lineTo(-7, eyeY + 1);
+          ctx.moveTo(3, eyeY + 1);  ctx.lineTo(11, eyeY + 1);
+          ctx.stroke();
+        } else {
+          // 通常くりくりお目々（少し左＝ボール方向を見ている）
+          ctx.fillStyle = pal.eye;
+          ctx.beginPath();
+          ctx.arc(-11, eyeY, 4.2, 0, Math.PI * 2);
+          ctx.arc(7, eyeY, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-12.2, eyeY - 1.5, 1.5, 0, Math.PI * 2);
+          ctx.arc(5.8, eyeY - 1.5, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 鼻と口
+        ctx.fillStyle = pal.nose;
+        ctx.beginPath();
+        ctx.moveTo(-4, 4);
+        ctx.lineTo(0, 4);
+        ctx.lineTo(-2, 7);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 1.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (state.catMood === 'hurt') {
+          ctx.arc(-2, 10, 3.2, 0, Math.PI * 2);
+        } else {
+          ctx.moveTo(-2, 7);
+          ctx.quadraticCurveTo(-5, 11, -8, 9);
+          ctx.moveTo(-2, 7);
+          ctx.quadraticCurveTo(1, 11, 4, 9);
+        }
+        ctx.stroke();
+
+        // ヒゲ
+        ctx.strokeStyle = 'rgba(90, 66, 54, 0.5)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-20, 2); ctx.lineTo(-31, 0);
+        ctx.moveTo(-20, 6); ctx.lineTo(-30, 8);
+        ctx.moveTo(17, 2);  ctx.lineTo(28, 0);
+        ctx.moveTo(17, 6);  ctx.lineTo(27, 8);
+        ctx.stroke();
+
+        ctx.restore(); // 頭終わり
+
+        // パンチ用前足（左腕）
+        const shoulderX = -16;
+        const shoulderY = -33;
+        if (state.punchTimer > 0) {
+          // 0 -> 1 -> 0 の伸びカーブ
+          const p = 1 - state.punchTimer / PUNCH_ANIM_DURATION;
+          const reach = Math.sin(p * Math.PI);
+          const targetRelX = (PUNCH_ZONE.x - CAT_POS.x) * reach;
+          const targetRelY = (PUNCH_ZONE.y - (CAT_POS.y + bob)) * reach;
+
+          // 腕の線
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 17;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(shoulderX, shoulderY);
+          ctx.lineTo(targetRelX, targetRelY);
+          ctx.stroke();
+
+          ctx.strokeStyle = pal.paw;
+          ctx.lineWidth = 12.5;
+          ctx.beginPath();
+          ctx.moveTo(shoulderX, shoulderY);
+          ctx.lineTo(targetRelX, targetRelY);
+          ctx.stroke();
+
+          // パンチの肉球グローブ
+          ctx.save();
+          ctx.translate(targetRelX, targetRelY);
+          ctx.fillStyle = pal.paw;
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 肉球
+          ctx.fillStyle = pal.pad;
+          ctx.beginPath();
+          ctx.ellipse(-2, 2, 5.5, 4.5, 0, 0, Math.PI * 2);
+          ctx.arc(-7, -5, 2.2, 0, Math.PI * 2);
+          ctx.arc(-1, -7, 2.2, 0, Math.PI * 2);
+          ctx.arc(5, -4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // 待機時の左前足（ちょこんと構え）
+          ctx.fillStyle = pal.paw;
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(-15, -6, 7.5, 10, 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawBall(b, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // 飛来中の残像
+        if (b.trail && b.trail.length > 0) {
+          for (let i = 0; i < b.trail.length; i++) {
+            const tr = b.trail[i];
+            const ratio = (i + 1) / (b.trail.length + 1);
+            ctx.fillStyle = b.color;
+            ctx.globalAlpha = alpha * ratio * 0.22;
+            ctx.beginPath();
+            ctx.arc(tr.x, tr.y, b.radius * (0.5 + 0.4 * ratio), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = alpha;
+        }
+
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+
+        // 金の毛糸玉のキラキラオーラ
+        if (b.kind === 'gold') {
+          ctx.fillStyle = 'rgba(255, 224, 90, 0.35)';
+          ctx.beginPath();
+          ctx.arc(0, 0, b.radius + 7 + Math.sin(state.elapsed * 10) * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ボール本体
+        ctx.fillStyle = b.color;
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (b.kind === 'yarn' || b.kind === 'gold') {
+          // 毛糸の巻き線
+          ctx.strokeStyle = b.kind === 'gold' ? '#d48a00' : 'rgba(90, 66, 54, 0.28)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(-5, -3, b.radius * 0.72, -0.6, 1.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(6, 4, b.radius * 0.7, 2.2, 4.4);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-b.radius * 0.75, 4);
+          ctx.quadraticCurveTo(0, -6, b.radius * 0.75, 2);
+          ctx.stroke();
+        } else if (b.kind === 'bell') {
+          // 鈴の模様
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-b.radius + 3, 0);
+          ctx.lineTo(b.radius - 3, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#5a4236';
+          ctx.beginPath();
+          ctx.arc(0, 5, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // ピンポン玉のツヤ
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.beginPath();
+          ctx.arc(-5, -5, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 外枠
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawParticlesAndPopups() {
+        for (const p of state.particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'star') {
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+              const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+              const a2 = a1 + Math.PI / 5;
+              ctx.lineTo(Math.cos(a1) * p.size * 1.4, Math.sin(a1) * p.size * 1.4);
+              ctx.lineTo(Math.cos(a2) * p.size * 0.6, Math.sin(a2) * p.size * 0.6);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        for (const pop of state.popups) {
+          const alpha = Math.min(1, (pop.life / pop.maxLife) * 1.5);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `800 ${Math.round(20 * pop.scale)}px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      function drawFishIcon(x, y, filled) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (!filled) ctx.globalAlpha = 0.25;
+
+        // 尻尾
+        ctx.fillStyle = filled ? '#ff9d76' : '#a8968b';
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.lineTo(18, -7);
+        ctx.lineTo(18, 7);
+        ctx.closePath();
+        ctx.fill();
+
+        // 体
+        ctx.beginPath();
+        ctx.ellipse(-1, 0, 12, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#5a4236';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // 目
+        if (filled) {
+          ctx.fillStyle = '#5a4236';
+          ctx.beginPath();
+          ctx.arc(-7, -2, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawHUD() {
+        if (state.mode === 'title') return;
+
+        ctx.save();
+
+        // 左上：ライフ（お魚アイコン）
+        drawRoundedRect(14, 12, 204, 44, 22);
+        ctx.fillStyle = 'rgba(255, 250, 243, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = '#e6d3c1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        for (let i = 0; i < MAX_LIVES; i++) {
+          drawFishIcon(38 + i * 38, 34, i < state.lives);
+        }
+
+        // 中央上：スコア & コンボ
+        drawRoundedRect(350, 12, 260, 46, 23);
+        ctx.fillStyle = 'rgba(255, 250, 243, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = '#e6d3c1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#8c6d5c';
+        ctx.font = '700 12px "Hiragino Maru Gothic ProN", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('SCORE', 372, 30);
+
+        ctx.fillStyle = '#5a4236';
+        ctx.font = '800 22px "Hiragino Maru Gothic ProN", sans-serif';
+        ctx.fillText(state.score.toLocaleString(), 372, 50);
+
+        if (state.combo >= 2) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#ff6d59';
+          ctx.font = '800 18px "Hiragino Maru Gothic ProN", sans-serif';
+          ctx.fillText(`${state.combo} コンボ!`, 592, 42);
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#a08474';
+          ctx.font = '700 12px "Hiragino Maru Gothic ProN", sans-serif';
+          ctx.fillText(`BEST ${highScore.toLocaleString()}`, 592, 40);
+        }
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (state.screenShake > 0) {
+          const sx = (Math.random() - 0.5) * state.screenShake;
+          const sy = (Math.random() - 0.5) * state.screenShake;
+          ctx.translate(sx, sy);
+        }
+
+        drawRoomBackground();
+        drawCatTower();
+        drawToyBasket();
+        drawPunchZone();
+        drawCat();
+
+        for (const fb of state.fallenBalls) {
+          drawBall(fb, fb.alpha);
+        }
+        for (const b of state.balls) {
+          drawBall(b, 1);
+        }
+
+        drawParticlesAndPopups();
+        drawHUD();
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // メインループ
+      // ============================================================
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        update(dt);
+        render();
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
