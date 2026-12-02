@@ -101,6 +101,48 @@
       transform: translateY(1px);
     }
 
+    /* 猫の上下移動ボタン（スマホ・マウス両対応） */
+    .move-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .move-controls.hidden {
+      display: none;
+    }
+
+    .move-btn {
+      appearance: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border);
+      background: rgba(255, 250, 243, 0.92);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(90, 66, 54, 0.14);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .move-btn:hover {
+      background: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .move-btn:active {
+      transform: scale(0.94);
+    }
+
     /* タイトル / ゲームオーバー オーバーレイ */
     .overlay {
       position: absolute;
@@ -122,62 +164,83 @@
     }
 
     .panel {
-      width: min(470px, 94%);
+      width: min(520px, 95%);
+      max-height: 94%;
+      overflow-y: auto;
       background: var(--card-bg);
       border: 3px solid var(--border);
       border-radius: 24px;
-      padding: 20px 24px 22px;
+      padding: 16px 22px 18px;
       text-align: center;
       box-shadow: 0 14px 32px rgba(90, 66, 54, 0.14);
     }
 
     .panel h1 {
-      margin: 0 0 6px;
-      font-size: clamp(20px, 3.2vw, 28px);
+      margin: 0 0 4px;
+      font-size: clamp(19px, 3vw, 26px);
       color: var(--ink);
       letter-spacing: 0.02em;
     }
 
     .panel .subtitle {
-      margin: 0 0 14px;
-      font-size: clamp(12px, 1.8vw, 14px);
+      margin: 0 0 10px;
+      font-size: clamp(11.5px, 1.7vw, 13.5px);
       color: var(--ink-soft);
-      line-height: 1.5;
+      line-height: 1.45;
+    }
+
+    .point-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff3d6;
+      border: 2px solid #f0cb75;
+      color: #7c4d0c;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
 
     .cat-picker-label {
       font-size: 12px;
       font-weight: 700;
       color: var(--ink-soft);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
     }
 
     .cat-picker {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 7px;
+      margin-bottom: 13px;
     }
 
     .cat-option {
       appearance: none;
       border: 2px solid var(--border);
       background: #fff;
-      border-radius: 14px;
-      padding: 8px 4px;
+      border-radius: 13px;
+      padding: 6px 4px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       font-family: inherit;
       color: var(--ink);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      position: relative;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .cat-option:hover {
+    .cat-option:hover:not(.locked) {
       transform: translateY(-2px);
     }
 
@@ -187,13 +250,136 @@
       box-shadow: 0 4px 10px rgba(255, 140, 122, 0.22);
     }
 
+    .cat-option.locked {
+      background: #f3ece4;
+      color: #a69589;
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    .cat-option.locked .cat-swatch {
+      filter: grayscale(0.85) brightness(0.85);
+    }
+
+    .lock-badge {
+      position: absolute;
+      top: 3px;
+      right: 5px;
+      font-size: 11px;
+    }
+
+    .rarity-dot {
+      font-size: 9.5px;
+      color: #d4892a;
+      line-height: 1;
+    }
+
     .cat-swatch {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       border: 2px solid rgba(90, 66, 54, 0.2);
       position: relative;
       overflow: hidden;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gacha-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #ffd66b 0%, #f5b335 100%);
+      color: #5c3700;
+      font-family: inherit;
+      font-size: clamp(13px, 1.9vw, 15px);
+      font-weight: 800;
+      padding: 11px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c98816, 0 8px 16px rgba(245, 179, 53, 0.3);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+    }
+
+    .gacha-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+
+    .gacha-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c98816, 0 4px 8px rgba(245, 179, 53, 0.25);
+    }
+
+    .gacha-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      box-shadow: 0 3px 0 #b89a67;
+    }
+
+    /* ガチャ演出 */
+    .gacha-capsule {
+      width: 78px;
+      height: 78px;
+      margin: 8px auto 12px;
+      border-radius: 50%;
+      border: 3px solid #5a4236;
+      background: linear-gradient(180deg, #ff8c7a 0% 48%, #5a4236 48% 53%, #fffdf8 53% 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 8px 18px rgba(90, 66, 54, 0.18);
+    }
+
+    .gacha-capsule.shaking {
+      animation: capsuleShake 0.5s ease-in-out infinite;
+    }
+
+    @keyframes capsuleShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.05); }
+      75% { transform: rotate(12deg) scale(1.05); }
+    }
+
+    .gacha-result-card {
+      background: #fdf4e8;
+      border: 2.5px solid #eed7be;
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin: 8px 0 14px;
+    }
+
+    .gacha-big-swatch {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid #5a4236;
+      margin: 0 auto 8px;
+      box-shadow: 0 4px 10px rgba(90, 66, 54, 0.14);
+    }
+
+    .gacha-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .gacha-tag.new {
+      background: #ff7c68;
+      color: #fff;
+    }
+
+    .gacha-tag.dup {
+      background: #ffe08a;
+      color: #6b4300;
     }
 
     .primary-btn {
@@ -302,6 +488,16 @@
         top: 8px;
         right: 8px;
       }
+      .move-controls {
+        right: 8px;
+        bottom: 8px;
+        gap: 6px;
+      }
+      .move-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+      }
       .icon-btn {
         padding: 4px 9px;
         font-size: 11px;
@@ -321,41 +517,74 @@
         <button type="button" class="icon-btn" id="soundBtn" aria-label="サウンド切替">🔊 音あり</button>
       </div>
 
+      <div class="move-controls hidden" id="moveControls">
+        <button type="button" class="move-btn" id="moveUpBtn" aria-label="上の段へ移動">▲</button>
+        <button type="button" class="move-btn" id="moveDownBtn" aria-label="下の段へ移動">▼</button>
+      </div>
+
       <!-- タイトル画面 -->
       <div class="overlay" id="titleOverlay">
         <div class="panel">
           <h1>🐾 キャットタワー猫パンチ！</h1>
           <p class="subtitle">
-            左下から飛んでくるボールが、猫の前の<strong>点線の円</strong>に入ったら<br />
-            クリック（タップ／Space）で猫パンチ！
+            タワーを<strong>上下移動（▲▼ / ↑↓ / W・S / ホイール）</strong>して、<br />
+            点線の円に入ったボールをクリック（Space）で猫パンチ！
           </p>
 
-          <div class="cat-picker-label">あそぶ猫ちゃんをえらんでね</div>
-          <div class="cat-picker" id="catPicker">
-            <button type="button" class="cat-option active" data-cat="calico">
-              <span class="cat-swatch" style="background: linear-gradient(135deg, #fffdf9 40%, #f59c42 40% 72%, #4e423d 72%);"></span>
-              <span>三毛猫</span>
-            </button>
-            <button type="button" class="cat-option" data-cat="orange">
-              <span class="cat-swatch" style="background: linear-gradient(135deg, #f8a855 55%, #ffe0b5 55%);"></span>
-              <span>茶トラ</span>
-            </button>
-            <button type="button" class="cat-option" data-cat="white">
-              <span class="cat-swatch" style="background: #fffdfb;"></span>
-              <span>白猫</span>
-            </button>
-            <button type="button" class="cat-option" data-cat="black">
-              <span class="cat-swatch" style="background: #3f3b44;"></span>
-              <span>黒猫</span>
-            </button>
+          <div class="point-bar">
+            <span>🪙 所持ポイント:</span>
+            <span id="titlePoints">0</span>
+            <span>P</span>
           </div>
 
-          <button type="button" class="primary-btn" id="startBtn">あそぶ！</button>
+          <div class="cat-picker-label">
+            <span>あそぶ猫ちゃん</span>
+            <span id="skinCountLabel">(1 / 8)</span>
+          </div>
+          <div class="cat-picker" id="catPicker"></div>
+
+          <div class="btn-row">
+            <button type="button" class="primary-btn" id="startBtn">あそぶ！</button>
+            <button type="button" class="gacha-btn" id="openGachaBtn">🎰 ガチャ (100P)</button>
+          </div>
 
           <div class="tips-row">
-            <span class="tip-pill">🐟 ライフ 5回まで</span>
-            <span class="tip-pill">✨ 金の毛糸玉は回復＆高得点</span>
-            <span class="tip-pill">⚠️ 空振りは少し硬直</span>
+            <span class="tip-pill">🐾 タワー3段を上下移動</span>
+            <span class="tip-pill">🦝 窓にたぬきで射程UP</span>
+            <span class="tip-pill">🌙 夜はスピードUP!</span>
+            <span class="tip-pill">🪙 ボールでP獲得</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ガチャ画面 -->
+      <div class="overlay hidden" id="gachaOverlay">
+        <div class="panel">
+          <h1>🎰 猫スキンガチャ</h1>
+          <div class="point-bar">
+            <span>🪙 所持ポイント:</span>
+            <span id="gachaPoints">0</span>
+            <span>P</span>
+          </div>
+
+          <div id="gachaStageBox">
+            <div class="gacha-capsule" id="gachaCapsule">🐾</div>
+            <p class="subtitle" id="gachaGuide">
+              1回 <strong>100 P</strong> でランダムな猫スキンをゲット！<br />
+              （すでに持っている猫が出たら +30 P もらえるにゃ）
+            </p>
+          </div>
+
+          <div class="gacha-result-card hidden" id="gachaResultCard">
+            <div class="gacha-tag new" id="gachaResultTag">NEW!</div>
+            <div class="gacha-big-swatch" id="gachaResultSwatch"></div>
+            <div style="font-size: 18px; font-weight: 800;" id="gachaResultName">茶トラ</div>
+            <div style="font-size: 12px; color: var(--ink-soft); margin-top: 3px;" id="gachaResultDesc">仲間に加わったにゃ！</div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="gacha-btn" id="pullGachaBtn">🎰 ガチャを回す (100P)</button>
+            <button type="button" class="icon-btn" id="closeGachaBtn" style="padding: 10px 18px; font-size: 14px;">もどる</button>
           </div>
         </div>
       </div>
@@ -367,7 +596,7 @@
           <h1 id="resultTitle">おつかれさまにゃ！</h1>
           <p class="subtitle" id="resultComment">またおもちゃで遊ぼうね♪</p>
 
-          <div class="result-stats">
+          <div class="result-stats" style="grid-template-columns: repeat(4, 1fr);">
             <div class="stat-box">
               <div class="stat-label">スコア</div>
               <div class="stat-value" id="finalScore">0</div>
@@ -377,21 +606,28 @@
               <div class="stat-value" id="finalCombo">0</div>
             </div>
             <div class="stat-box">
+              <div class="stat-label">獲得ポイント</div>
+              <div class="stat-value" id="earnedPoints" style="color: #c87a10;">+0P</div>
+            </div>
+            <div class="stat-box">
               <div class="stat-label">ベスト記録</div>
               <div class="stat-value" id="bestScore">0</div>
             </div>
           </div>
 
-          <button type="button" class="primary-btn" id="retryBtn">もういちど！</button>
+          <div class="btn-row">
+            <button type="button" class="primary-btn" id="retryBtn">もういちど！</button>
+            <button type="button" class="gacha-btn" id="gameoverGachaBtn">🎰 ガチャへ</button>
+          </div>
           <div style="margin-top: 10px;">
-            <button type="button" class="icon-btn" id="backTitleBtn">🐾 猫ちゃんを変える</button>
+            <button type="button" class="icon-btn" id="backTitleBtn">🐾 猫ちゃん・タイトルへ</button>
           </div>
         </div>
       </div>
     </div>
 
     <div class="footer-hint">
-      操作：画面のどこをクリック／タップ（または Space / Enter キー）でも猫パンチできます
+      操作：クリック／タップ（Space / Enter）で猫パンチ ｜ ▲▼ボタン・↑↓・W/S・マウスホイールで上下移動
     </div>
   </div>
 
@@ -405,21 +641,41 @@
       const LOGICAL_W = 960;
       const LOGICAL_H = 540;
       const STORAGE_KEY = 'neko_tower_punch_highscore_v1';
+      const POINTS_STORAGE_KEY = 'neko_tower_points_v1';
+      const SKINS_STORAGE_KEY = 'neko_tower_unlocked_skins_v1';
+      const SELECTED_SKIN_STORAGE_KEY = 'neko_tower_selected_skin_v1';
+      const GACHA_COST = 100;
+      const GACHA_DUP_REFUND = 30;
 
-      const CAT_POS = { x: 815, y: 226 };          // 最上段台座の上（お尻の位置）
-      const PUNCH_ZONE = { x: 695, y: 196, r: 62, perfectR: 26 };
+      // キャットタワーの3段（0:上段, 1:中段, 2:下段）
+      const TOWER_LEVELS = [
+        { catX: 795, catY: 204, punchX: 675, punchY: 174, label: '上' },
+        { catX: 818, catY: 290, punchX: 698, punchY: 260, label: '中' },
+        { catX: 766, catY: 372, punchX: 646, punchY: 342, label: '下' },
+      ];
+      const PUNCH_RADIUS = 60;
+      const PERFECT_RADIUS = 25;
+      const TANUKI_RANGE_MULT = 1.55;
+      const MOVE_DURATION = 0.11;
+      const JUMP_DELAY_SECONDS = 0.52;             // 最上段⇔最下段移動時のワンテンポ待機
+
       const BASKET_POS = { x: 96, y: 444 };        // ボール発射口（左下バスケット）
       const FLOOR_Y = 472;
-      const MISS_X = 778;                          // このXを超えると猫に当たってミス
       const MAX_LIVES = 5;
 
       const PUNCH_ANIM_DURATION = 0.16;            // 猫パンチが伸びて戻る見た目時間
       const PUNCH_COOLDOWN_HIT = 0.14;             // 当たった時の次打までの短い間隔
       const PUNCH_COOLDOWN_MISS = 0.44;            // 空振り時の短い硬直
 
+      const DAY_CYCLE_DURATION = 48;               // 昼→夕方→夜→朝の1サイクル秒数
+
       const CAT_PALETTES = {
         calico: {
           name: '三毛猫',
+          rarity: '★',
+          weight: 18,
+          desc: 'さいしょから仲良しの定番にゃんこ',
+          swatch: 'linear-gradient(135deg, #fffdf9 40%, #f59c42 40% 72%, #4e423d 72%)',
           body: '#fffaf2',
           belly: '#ffffff',
           patch1: '#f2994a',
@@ -430,9 +686,14 @@
           paw: '#fffaf2',
           pad: '#ffa4ad',
           stripe: null,
+          collar: null,
         },
         orange: {
           name: '茶トラ',
+          rarity: '★',
+          weight: 20,
+          desc: 'しましま模様がチャームポイント！',
+          swatch: 'linear-gradient(135deg, #f8a855 55%, #ffe0b5 55%)',
           body: '#f7a54f',
           belly: '#fff0d8',
           patch1: '#df7d28',
@@ -443,9 +704,14 @@
           paw: '#fff0d8',
           pad: '#ff9ea7',
           stripe: '#d87624',
+          collar: null,
         },
         white: {
           name: '白猫',
+          rarity: '★',
+          weight: 20,
+          desc: 'お上品な真っ白ふわふわボディ',
+          swatch: '#fffdfb',
           body: '#ffffff',
           belly: '#fff7fa',
           patch1: null,
@@ -456,9 +722,14 @@
           paw: '#ffffff',
           pad: '#ffabb7',
           stripe: null,
+          collar: null,
         },
         black: {
           name: '黒猫',
+          rarity: '★',
+          weight: 20,
+          desc: '夜空によく似合うクールな黒猫',
+          swatch: '#3f3b44',
           body: '#413c46',
           belly: '#524c58',
           patch1: null,
@@ -469,8 +740,83 @@
           paw: '#413c46',
           pad: '#f298a8',
           stripe: null,
+          collar: null,
+        },
+        sabatora: {
+          name: 'サバトラ',
+          rarity: '★★',
+          weight: 14,
+          desc: '銀色ボディにクールなしましま',
+          swatch: 'linear-gradient(135deg, #b8c2cc 55%, #697480 55%)',
+          body: '#bcc6d0',
+          belly: '#f2f5f8',
+          patch1: '#8e99a6',
+          patch2: null,
+          earInner: '#f4b5be',
+          nose: '#e88b98',
+          eye: '#5a9b68',
+          paw: '#eef2f5',
+          pad: '#e89ba6',
+          stripe: '#5f6a76',
+          collar: null,
+        },
+        siamese: {
+          name: 'シャム猫',
+          rarity: '★★',
+          weight: 11,
+          desc: 'お耳としっぽがカフェオレ色の美猫',
+          swatch: 'linear-gradient(135deg, #f5e6cf 55%, #6a4c3b 55%)',
+          body: '#f7ead6',
+          belly: '#fff9ef',
+          patch1: null,
+          patch2: '#6a4c3b',
+          earInner: '#d99e9a',
+          nose: '#5d4032',
+          eye: '#4ea2f0',
+          paw: '#6a4c3b',
+          pad: '#a87c6e',
+          stripe: null,
+          pointMask: '#6a4c3b',
+          collar: null,
+        },
+        sakura: {
+          name: 'さくら猫',
+          rarity: '★★★',
+          weight: 6,
+          desc: '春風みたいな桜色のスーパーレア猫！',
+          swatch: 'linear-gradient(135deg, #ffd4e2 60%, #ff8fb1 60%)',
+          body: '#ffd9e5',
+          belly: '#fff5f8',
+          patch1: '#ffadc6',
+          patch2: null,
+          earInner: '#ff85a8',
+          nose: '#ff6f99',
+          eye: '#7c4e6b',
+          paw: '#fff5f8',
+          pad: '#ff8fb1',
+          stripe: null,
+          collar: '#ff74a0',
+        },
+        goldneko: {
+          name: '招き金猫',
+          rarity: '★★★★',
+          weight: 3,
+          desc: '福を呼ぶキラキラ黄金のウルトラレア！',
+          swatch: 'linear-gradient(135deg, #ffe26a 55%, #ffae2b 55%)',
+          body: '#ffd954',
+          belly: '#fff6c7',
+          patch1: '#f5b027',
+          patch2: null,
+          earInner: '#ff9e9e',
+          nose: '#ff6f61',
+          eye: '#5a3a18',
+          paw: '#fff6c7',
+          pad: '#ff969e',
+          stripe: null,
+          collar: '#e54848',
         },
       };
+      const SKIN_ORDER = ['calico', 'orange', 'white', 'black', 'sabatora', 'siamese', 'sakura', 'goldneko'];
 
       // ============================================================
       // Web Audio API 効果音エンジン（外部ファイル不要）
@@ -549,6 +895,39 @@
           this.playTone(392, 329.6, 0.22, 'sine', 0.13, 0.16);
           this.playTone(329.6, 261.6, 0.34, 'sine', 0.13, 0.34);
         }
+
+        move() {
+          this.playTone(420, 560, 0.06, 'sine', 0.09);
+        }
+
+        tanukiAppear() {
+          this.playTone(330, 440, 0.09, 'triangle', 0.13, 0);
+          this.playTone(440, 587, 0.12, 'triangle', 0.13, 0.08);
+          this.playTone(587, 660, 0.15, 'sine', 0.12, 0.17);
+        }
+
+        nightStart() {
+          this.playTone(523.25, 392, 0.16, 'sine', 0.11, 0);
+          this.playTone(392, 329.63, 0.24, 'sine', 0.11, 0.14);
+        }
+
+        gachaSpin() {
+          this.playTone(392, 523.25, 0.08, 'triangle', 0.11, 0);
+          this.playTone(440, 587.33, 0.08, 'triangle', 0.11, 0.12);
+          this.playTone(493.88, 659.25, 0.08, 'triangle', 0.11, 0.24);
+        }
+
+        gachaNew() {
+          this.playTone(523.25, 523.25, 0.09, 'sine', 0.15, 0);
+          this.playTone(659.25, 659.25, 0.09, 'sine', 0.15, 0.08);
+          this.playTone(783.99, 783.99, 0.1, 'sine', 0.15, 0.16);
+          this.playTone(1046.5, 1318.5, 0.24, 'triangle', 0.17, 0.25);
+        }
+
+        gachaDup() {
+          this.playTone(440, 554.37, 0.1, 'sine', 0.14, 0);
+          this.playTone(554.37, 659.25, 0.15, 'sine', 0.14, 0.1);
+        }
       }
 
       const sound = new SoundEngine();
@@ -559,15 +938,35 @@
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
       const titleOverlay = document.getElementById('titleOverlay');
+      const gachaOverlay = document.getElementById('gachaOverlay');
       const gameoverOverlay = document.getElementById('gameoverOverlay');
       const startBtn = document.getElementById('startBtn');
+      const openGachaBtn = document.getElementById('openGachaBtn');
+      const gameoverGachaBtn = document.getElementById('gameoverGachaBtn');
+      const pullGachaBtn = document.getElementById('pullGachaBtn');
+      const closeGachaBtn = document.getElementById('closeGachaBtn');
       const retryBtn = document.getElementById('retryBtn');
       const backTitleBtn = document.getElementById('backTitleBtn');
       const soundBtn = document.getElementById('soundBtn');
       const catPicker = document.getElementById('catPicker');
+      const moveControls = document.getElementById('moveControls');
+      const moveUpBtn = document.getElementById('moveUpBtn');
+      const moveDownBtn = document.getElementById('moveDownBtn');
+
+      const titlePointsEl = document.getElementById('titlePoints');
+      const gachaPointsEl = document.getElementById('gachaPoints');
+      const skinCountLabelEl = document.getElementById('skinCountLabel');
+      const gachaCapsuleEl = document.getElementById('gachaCapsule');
+      const gachaGuideEl = document.getElementById('gachaGuide');
+      const gachaResultCardEl = document.getElementById('gachaResultCard');
+      const gachaResultTagEl = document.getElementById('gachaResultTag');
+      const gachaResultSwatchEl = document.getElementById('gachaResultSwatch');
+      const gachaResultNameEl = document.getElementById('gachaResultName');
+      const gachaResultDescEl = document.getElementById('gachaResultDesc');
 
       const finalScoreEl = document.getElementById('finalScore');
       const finalComboEl = document.getElementById('finalCombo');
+      const earnedPointsEl = document.getElementById('earnedPoints');
       const bestScoreEl = document.getElementById('bestScore');
       const newRecordBadgeEl = document.getElementById('newRecordBadge');
       const resultTitleEl = document.getElementById('resultTitle');
@@ -583,27 +982,69 @@
       window.addEventListener('resize', setupHiDPI);
 
       // ============================================================
-      // ゲーム状態
+      // ゲーム状態 & 永続データ（ハイスコア・ポイント・解放スキン）
       // ============================================================
       let highScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+      let totalPoints = Math.max(0, Number(localStorage.getItem(POINTS_STORAGE_KEY) || 0));
+
+      function loadUnlockedSkins() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(SKINS_STORAGE_KEY) || '["calico"]');
+          if (Array.isArray(parsed)) {
+            const set = new Set(['calico', ...parsed.filter((k) => Boolean(CAT_PALETTES[k]))]);
+            return Array.from(set);
+          }
+        } catch (_) {}
+        return ['calico'];
+      }
+
+      let unlockedSkins = loadUnlockedSkins();
+      let initialSkin = localStorage.getItem(SELECTED_SKIN_STORAGE_KEY) || 'calico';
+      if (!unlockedSkins.includes(initialSkin)) initialSkin = 'calico';
+
+      function saveProgress() {
+        localStorage.setItem(POINTS_STORAGE_KEY, String(totalPoints));
+        localStorage.setItem(SKINS_STORAGE_KEY, JSON.stringify(unlockedSkins));
+        localStorage.setItem(SELECTED_SKIN_STORAGE_KEY, state.catType);
+      }
 
       const state = {
         mode: 'title', // 'title' | 'playing' | 'gameover'
-        catType: 'calico',
+        catType: initialSkin,
+        catLane: 0,           // 0:上段, 1:中段, 2:下段
+        moveTimer: 0,
+        moveFromX: TOWER_LEVELS[0].catX,
+        moveFromY: TOWER_LEVELS[0].catY,
         score: 0,
+        sessionPoints: 0,     // 今回のプレイで獲得したポイント
         combo: 0,
         maxCombo: 0,
         lives: MAX_LIVES,
         defeated: 0,
         elapsed: 0,
+        dayTime: 0,
+        lastDayPhase: 'day',
         spawnTimer: 0.7,
         nextSpawnInterval: 1.65,
+        lastBallLane: null,
+        pendingLane: null,
+        pendingJumpDelay: false,
         balls: [],
         fallenBalls: [],
         particles: [],
         popups: [],
+        // たぬき（窓からのぞいている間、猫の射程アップ）
+        tanuki: {
+          active: false,
+          timer: 0,
+          duration: 8.5,
+          nextTimer: 8.5,
+          peek: 0,
+        },
         // 猫状態
         punchTimer: 0,        // > 0 の間パンチアニメ中
+        punchTargetOffsetX: 0,
+        punchTargetOffsetY: 0,
         cooldownTimer: 0,     // > 0 の間次のパンチ不可
         cooldownMax: PUNCH_COOLDOWN_HIT,
         lastPunchMissed: false,
@@ -617,6 +1058,230 @@
       };
 
       // ============================================================
+      // スキンUI & ガチャ機能
+      // ============================================================
+      let gachaSpinning = false;
+      let gachaReturnTo = 'title';
+
+      function updatePointUI() {
+        titlePointsEl.textContent = totalPoints.toLocaleString();
+        gachaPointsEl.textContent = totalPoints.toLocaleString();
+        skinCountLabelEl.textContent = `(${unlockedSkins.length} / ${SKIN_ORDER.length})`;
+
+        const canAfford = totalPoints >= GACHA_COST && !gachaSpinning;
+        openGachaBtn.textContent = `🎰 ガチャ (${GACHA_COST}P)`;
+        pullGachaBtn.disabled = !canAfford;
+        pullGachaBtn.textContent = totalPoints >= GACHA_COST
+          ? `🎰 ガチャを回す (${GACHA_COST}P)`
+          : `ポイント不足 (あと${GACHA_COST - totalPoints}P)`;
+      }
+
+      function renderCatPicker() {
+        catPicker.innerHTML = '';
+        for (const id of SKIN_ORDER) {
+          const pal = CAT_PALETTES[id];
+          const unlocked = unlockedSkins.includes(id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-option';
+          if (state.catType === id) btn.classList.add('active');
+          if (!unlocked) btn.classList.add('locked');
+          btn.dataset.cat = id;
+          btn.title = unlocked ? pal.desc : 'ガチャでゲットして解放！';
+
+          btn.innerHTML = `
+            ${unlocked ? '' : '<span class="lock-badge">🔒</span>'}
+            <span class="cat-swatch" style="background: ${pal.swatch};"></span>
+            <span>${pal.name}</span>
+            <span class="rarity-dot">${pal.rarity}</span>
+          `;
+          catPicker.appendChild(btn);
+        }
+      }
+
+      function openGacha(from) {
+        gachaReturnTo = from;
+        gachaResultCardEl.classList.add('hidden');
+        gachaCapsuleEl.classList.remove('shaking');
+        gachaGuideEl.classList.remove('hidden');
+        updatePointUI();
+
+        if (from === 'title') titleOverlay.classList.add('hidden');
+        if (from === 'gameover') gameoverOverlay.classList.add('hidden');
+        gachaOverlay.classList.remove('hidden');
+      }
+
+      function closeGacha() {
+        if (gachaSpinning) return;
+        gachaOverlay.classList.add('hidden');
+        renderCatPicker();
+        updatePointUI();
+        if (gachaReturnTo === 'gameover') {
+          gameoverOverlay.classList.remove('hidden');
+        } else {
+          titleOverlay.classList.remove('hidden');
+        }
+      }
+
+      function rollGachaSkin() {
+        const pool = SKIN_ORDER.filter((id) => id !== 'calico');
+        const totalWeight = pool.reduce((sum, id) => sum + CAT_PALETTES[id].weight, 0);
+        let r = Math.random() * totalWeight;
+        for (const id of pool) {
+          r -= CAT_PALETTES[id].weight;
+          if (r <= 0) return id;
+        }
+        return pool[0];
+      }
+
+      function pullGacha() {
+        if (gachaSpinning || totalPoints < GACHA_COST) return;
+
+        sound.ensure();
+        sound.gachaSpin();
+        gachaSpinning = true;
+        totalPoints -= GACHA_COST;
+        saveProgress();
+        updatePointUI();
+
+        gachaResultCardEl.classList.add('hidden');
+        gachaGuideEl.classList.add('hidden');
+        gachaCapsuleEl.classList.add('shaking');
+
+        setTimeout(() => {
+          const hitId = rollGachaSkin();
+          const pal = CAT_PALETTES[hitId];
+          const isNew = !unlockedSkins.includes(hitId);
+
+          if (isNew) {
+            unlockedSkins.push(hitId);
+            state.catType = hitId;
+            sound.gachaNew();
+          } else {
+            totalPoints += GACHA_DUP_REFUND;
+            sound.gachaDup();
+          }
+          saveProgress();
+
+          gachaSpinning = false;
+          gachaCapsuleEl.classList.remove('shaking');
+          gachaResultCardEl.classList.remove('hidden');
+          gachaResultSwatchEl.style.background = pal.swatch;
+          gachaResultNameEl.textContent = `${pal.name} (${pal.rarity})`;
+
+          if (isNew) {
+            gachaResultTagEl.className = 'gacha-tag new';
+            gachaResultTagEl.textContent = '🎉 NEW ゲット！';
+            gachaResultDescEl.textContent = `${pal.desc}（選択中にセットしたにゃ）`;
+          } else {
+            gachaResultTagEl.className = 'gacha-tag dup';
+            gachaResultTagEl.textContent = `✨ ダブりボーナス +${GACHA_DUP_REFUND}P`;
+            gachaResultDescEl.textContent = `${pal.name}はもう仲間だにゃ！ポイント少しもどってきた♪`;
+          }
+
+          renderCatPicker();
+          updatePointUI();
+        }, 560);
+      }
+
+      renderCatPicker();
+      updatePointUI();
+
+      // ============================================================
+      // 位置・時間帯・たぬきボーナス ヘルパー
+      // ============================================================
+      function getCatTargetLevel() {
+        return TOWER_LEVELS[state.catLane] || TOWER_LEVELS[0];
+      }
+
+      function getCatRenderPos() {
+        const target = getCatTargetLevel();
+        if (state.moveTimer <= 0) {
+          return { x: target.catX, y: target.catY };
+        }
+        const p = 1 - state.moveTimer / MOVE_DURATION;
+        const ease = 1 - Math.pow(1 - p, 2);
+        const hop = -18 * Math.sin(p * Math.PI);
+        return {
+          x: state.moveFromX + (target.catX - state.moveFromX) * ease,
+          y: state.moveFromY + (target.catY - state.moveFromY) * ease + hop,
+        };
+      }
+
+      function getPunchZone() {
+        const lvl = getCatTargetLevel();
+        const boosted = isTanukiBonusActive();
+        return {
+          x: lvl.punchX,
+          y: lvl.punchY,
+          r: boosted ? Math.round(PUNCH_RADIUS * TANUKI_RANGE_MULT) : PUNCH_RADIUS,
+          perfectR: boosted ? Math.round(PERFECT_RADIUS * 1.45) : PERFECT_RADIUS,
+          boosted,
+        };
+      }
+
+      function getDayStatus() {
+        const t = state.mode === 'title' ? 0 : (state.dayTime % DAY_CYCLE_DURATION);
+        if (t < 16) {
+          return { phase: 'day', label: '☀️ ひる', nightFactor: 0, eveningFactor: 0, speedMult: 1.0 };
+        }
+        if (t < 22) {
+          const p = (t - 16) / 6;
+          return {
+            phase: 'evening',
+            label: '🌇 ゆうがた',
+            nightFactor: Math.max(0, (p - 0.4) * 0.75),
+            eveningFactor: Math.sin(p * Math.PI),
+            speedMult: 1.0 + p * 0.12,
+          };
+        }
+        if (t < 40) {
+          const p = t - 22;
+          let nf = 1;
+          if (p < 2) nf = 0.45 + (p / 2) * 0.55;
+          else if (p > 16) nf = 1 - ((p - 16) / 2) * 0.55;
+          return {
+            phase: 'night',
+            label: '🌙 よる ⚡高速',
+            nightFactor: nf,
+            eveningFactor: 0,
+            speedMult: 1.38,
+          };
+        }
+        const p = (t - 40) / 8;
+        return {
+          phase: 'morning',
+          label: '🌤️ あさ',
+          nightFactor: Math.max(0, 0.45 * (1 - p)),
+          eveningFactor: Math.sin(p * Math.PI) * 0.4,
+          speedMult: 1.12 - p * 0.12,
+        };
+      }
+
+      function isTanukiBonusActive() {
+        return state.tanuki.active && state.tanuki.peek > 0.35;
+      }
+
+      function updateMoveButtons() {
+        moveUpBtn.style.opacity = state.catLane === 0 ? '0.45' : '1';
+        moveDownBtn.style.opacity = state.catLane === TOWER_LEVELS.length - 1 ? '0.45' : '1';
+      }
+
+      function moveCat(delta) {
+        if (state.mode !== 'playing') return;
+        const nextLane = Math.max(0, Math.min(TOWER_LEVELS.length - 1, state.catLane + delta));
+        if (nextLane === state.catLane) return;
+
+        const cur = getCatRenderPos();
+        state.moveFromX = cur.x;
+        state.moveFromY = cur.y;
+        state.catLane = nextLane;
+        state.moveTimer = MOVE_DURATION;
+        updateMoveButtons();
+        sound.move();
+      }
+
+      // ============================================================
       // ボール生成ロジック
       // ============================================================
       const YARN_COLORS = ['#ff8fa3', '#6ec6ff', '#ffd166', '#b39ddb'];
@@ -625,7 +1290,7 @@
         const diff = Math.min(1, state.defeated / 45);
         const r = Math.random();
 
-        // 金の毛糸玉（レア：回復＆高得点、逃してもライフは減らないボーナス）
+        // 金の毛糸玉（レア：回復＆高得点・高ポイント、逃してもライフは減らないボーナス）
         if (state.defeated >= 4 && r < 0.085) {
           return {
             kind: 'gold',
@@ -635,6 +1300,7 @@
             gravity: 250,
             flightTime: 1.38 - diff * 0.22,
             baseScore: 250,
+            points: 50,
             isBonus: true,
           };
         }
@@ -649,6 +1315,7 @@
             gravity: 95 + Math.random() * 45,
             flightTime: 1.15 - diff * 0.28 + Math.random() * 0.14,
             baseScore: 80,
+            points: 15,
             isBonus: false,
           };
         }
@@ -663,6 +1330,7 @@
             gravity: 340 + Math.random() * 55,
             flightTime: 1.62 - diff * 0.25 + Math.random() * 0.15,
             baseScore: 70,
+            points: 20,
             isBonus: false,
           };
         }
@@ -677,20 +1345,32 @@
           gravity: 230 + Math.random() * 60,
           flightTime: 1.56 - diff * 0.32 + Math.random() * 0.16,
           baseScore: 50,
+          points: 10,
           isBonus: false,
         };
       }
 
-      function spawnBall() {
+      function chooseNextLane() {
+        if (state.defeated === 0 && state.balls.length === 0 && state.lastBallLane === null) {
+          return Math.floor(Math.random() * 2);
+        }
+        return Math.floor(Math.random() * TOWER_LEVELS.length);
+      }
+
+      function spawnBall(lane) {
         const spec = pickBallSpec();
         const x0 = BASKET_POS.x + 8;
         const y0 = BASKET_POS.y - 10;
+        const lvl = TOWER_LEVELS[lane] || TOWER_LEVELS[0];
 
-        // パンチゾーンの中心付近を通過するように初速を逆算
-        const targetPx = PUNCH_ZONE.x + (Math.random() * 14 - 7);
-        const targetPy = PUNCH_ZONE.y + (Math.random() * 34 - 17);
-        const T = Math.max(0.78, spec.flightTime);
-        const g = spec.gravity;
+        // 昼夜によるスピード倍率を反映（夜になると速くなる）
+        const day = getDayStatus();
+        const T = Math.max(0.64, spec.flightTime / day.speedMult);
+        const g = spec.gravity * (day.phase === 'night' ? 1.12 : 1.0);
+
+        // 対象段のパンチゾーン中心付近を通過するように初速を逆算
+        const targetPx = lvl.punchX + (Math.random() * 14 - 7);
+        const targetPy = lvl.punchY + (Math.random() * 24 - 12);
 
         const vx = (targetPx - x0) / T;
         let vy = (targetPy - y0 - 0.5 * g * T * T) / T;
@@ -699,16 +1379,21 @@
         const peakTime = -vy / g;
         if (peakTime > 0 && peakTime < T) {
           const peakY = y0 + vy * peakTime + 0.5 * g * peakTime * peakTime;
-          if (peakY < 58) {
-            // 重力を少し抑えて軌道を低めに再計算
+          if (peakY < 62) {
             const safeG = g * 0.72;
             vy = (targetPy - y0 - 0.5 * safeG * T * T) / T;
             spec.gravity = safeG;
+          } else {
+            spec.gravity = g;
           }
+        } else {
+          spec.gravity = g;
         }
 
         state.balls.push({
           ...spec,
+          targetLane: lane,
+          missX: lvl.catX - 24,
           x: x0,
           y: y0,
           vx,
@@ -763,29 +1448,32 @@
         if (state.mode !== 'playing') return;
         if (state.cooldownTimer > 0) return;
 
+        const zone = getPunchZone();
         state.punchTimer = PUNCH_ANIM_DURATION;
 
-        // パンチゾーン内のボールを探す（中心に近いもの優先、複数重なっていれば全部叩けて爽快）
+        // パンチゾーン内のボールを探す（複数重なっていれば全部叩けて爽快）
         const hitList = [];
         for (let i = state.balls.length - 1; i >= 0; i--) {
           const b = state.balls[i];
-          const dx = b.x - PUNCH_ZONE.x;
-          const dy = b.y - PUNCH_ZONE.y;
+          const dx = b.x - zone.x;
+          const dy = b.y - zone.y;
           const dist = Math.hypot(dx, dy);
-          if (dist <= PUNCH_ZONE.r + b.radius * 0.65) {
+          if (dist <= zone.r + b.radius * 0.65) {
             hitList.push({ index: i, ball: b, dist });
           }
         }
 
         if (hitList.length === 0) {
           // 空振り：短い硬直＋コンボ途切れ（ライフは減らない）
+          state.punchTargetOffsetX = zone.boosted ? -20 : 0;
+          state.punchTargetOffsetY = 0;
           state.cooldownTimer = PUNCH_COOLDOWN_MISS;
           state.cooldownMax = PUNCH_COOLDOWN_MISS;
           state.lastPunchMissed = true;
           if (state.combo > 0) {
-            addPopup(PUNCH_ZONE.x, PUNCH_ZONE.y - 36, 'スカッ…', '#8c6d5c', 0.9);
+            addPopup(zone.x, zone.y - 36, 'スカッ…', '#8c6d5c', 0.9);
           } else {
-            addPopup(PUNCH_ZONE.x - 10, PUNCH_ZONE.y - 25, 'スカッ', '#9e8476', 0.82);
+            addPopup(zone.x - 10, zone.y - 25, 'スカッ', '#9e8476', 0.82);
           }
           state.combo = 0;
           sound.whiff();
@@ -793,6 +1481,9 @@
         }
 
         // ヒット成功！
+        const firstHit = hitList[0].ball;
+        state.punchTargetOffsetX = Math.max(-44, Math.min(26, firstHit.x - zone.x));
+        state.punchTargetOffsetY = Math.max(-36, Math.min(36, firstHit.y - zone.y));
         state.cooldownTimer = PUNCH_COOLDOWN_HIT;
         state.cooldownMax = PUNCH_COOLDOWN_HIT;
         state.lastPunchMissed = false;
@@ -806,7 +1497,7 @@
           const b = item.ball;
           state.balls.splice(item.index, 1);
 
-          const isPerfect = item.dist <= PUNCH_ZONE.perfectR + b.radius * 0.35;
+          const isPerfect = item.dist <= zone.perfectR + b.radius * 0.35;
           if (isPerfect) anyPerfect = true;
           if (b.kind === 'gold') anyGold = true;
 
@@ -818,6 +1509,11 @@
           const perfectMult = isPerfect ? 2 : 1;
           const gained = Math.round(b.baseScore * perfectMult * comboMult);
           state.score += gained;
+
+          // ボールのポイントを所持ポイントへ加算
+          const pt = b.points || 10;
+          state.sessionPoints += pt;
+          totalPoints += pt;
 
           // 回復処理（金の毛糸玉）
           if (b.kind === 'gold' && state.lives < MAX_LIVES) {
@@ -839,13 +1535,15 @@
           addHitParticles(b.x, b.y, b.color, isPerfect, b.kind === 'gold');
 
           if (b.kind === 'gold') {
-            addPopup(b.x, b.y - 24, `✨ +${gained}`, '#e08900', 1.2);
+            addPopup(b.x, b.y - 24, `✨ +${gained} / +${pt}P`, '#e08900', 1.15);
           } else if (isPerfect) {
-            addPopup(b.x, b.y - 24, `にゃイス！ +${gained}`, '#ff5e4d', 1.15);
+            addPopup(b.x, b.y - 24, `にゃイス！ +${gained} (+${pt}P)`, '#ff5e4d', 1.08);
           } else {
-            addPopup(b.x, b.y - 20, `ポコッ +${gained}`, '#e67e50', 0.96);
+            addPopup(b.x, b.y - 20, `ポコッ +${gained} (+${pt}P)`, '#e67e50', 0.92);
           }
         }
+
+        saveProgress();
 
         state.catMood = 'happy';
         state.catMoodTimer = 0.45;
@@ -868,19 +1566,38 @@
         sound.start();
 
         state.mode = 'playing';
+        state.catLane = 0;
+        state.moveTimer = 0;
+        state.moveFromX = TOWER_LEVELS[0].catX;
+        state.moveFromY = TOWER_LEVELS[0].catY;
         state.score = 0;
+        state.sessionPoints = 0;
         state.combo = 0;
         state.maxCombo = 0;
         state.lives = MAX_LIVES;
         state.defeated = 0;
         state.elapsed = 0;
+        state.dayTime = 0;
+        state.lastDayPhase = 'day';
         state.spawnTimer = 0.55;
         state.nextSpawnInterval = 1.65;
+        state.lastBallLane = null;
+        state.pendingLane = null;
+        state.pendingJumpDelay = false;
         state.balls = [];
         state.fallenBalls = [];
         state.particles = [];
         state.popups = [];
+        state.tanuki = {
+          active: false,
+          timer: 0,
+          duration: 8.5,
+          nextTimer: 7.5 + Math.random() * 2.5,
+          peek: 0,
+        };
         state.punchTimer = 0;
+        state.punchTargetOffsetX = 0;
+        state.punchTargetOffsetY = 0;
         state.cooldownTimer = 0;
         state.lastPunchMissed = false;
         state.catMood = 'idle';
@@ -888,7 +1605,10 @@
         state.zoneFlash = 0;
         state.screenShake = 0;
 
+        updateMoveButtons();
+        moveControls.classList.remove('hidden');
         titleOverlay.classList.add('hidden');
+        gachaOverlay.classList.add('hidden');
         gameoverOverlay.classList.add('hidden');
       }
 
@@ -896,15 +1616,18 @@
         state.mode = 'gameover';
         state.catMood = 'tired';
         sound.gameover();
+        moveControls.classList.add('hidden');
 
         const isNewRecord = state.score > highScore && state.score > 0;
         if (isNewRecord) {
           highScore = state.score;
           localStorage.setItem(STORAGE_KEY, String(highScore));
         }
+        saveProgress();
 
         finalScoreEl.textContent = state.score.toLocaleString();
         finalComboEl.textContent = String(state.maxCombo);
+        earnedPointsEl.textContent = `+${state.sessionPoints.toLocaleString()}P`;
         bestScoreEl.textContent = highScore.toLocaleString();
         newRecordBadgeEl.classList.toggle('hidden', !isNewRecord);
 
@@ -913,12 +1636,15 @@
           resultCommentEl.textContent = 'どんなおもちゃも一撃必殺だったにゃ〜✨';
         } else if (state.score >= 1200) {
           resultTitleEl.textContent = 'すごい動体視力にゃ！';
-          resultCommentEl.textContent = 'おさかな山盛りでお祝いだにゃ♪';
+          resultCommentEl.textContent = 'たまったポイントでガチャも回してみてにゃ♪';
         } else {
           resultTitleEl.textContent = 'おつかれさまにゃ！';
-          resultCommentEl.textContent = '点線の円に入った瞬間にタップするといい感じにゃ🐾';
+          resultCommentEl.textContent = 'タワーを上下して点線の円でタップするといい感じにゃ🐾';
         }
 
+        gameoverGachaBtn.textContent = totalPoints >= GACHA_COST
+          ? `🎰 ガチャへ (${totalPoints}P)`
+          : `🎰 ガチャ (${totalPoints}/${GACHA_COST}P)`;
         gameoverOverlay.classList.remove('hidden');
       }
 
@@ -929,16 +1655,35 @@
         const btn = e.target.closest('.cat-option');
         if (!btn) return;
         const type = btn.dataset.cat;
-        if (!CAT_PALETTES[type]) return;
+        if (!CAT_PALETTES[type] || !unlockedSkins.includes(type)) return;
         state.catType = type;
-        catPicker.querySelectorAll('.cat-option').forEach((el) => {
-          el.classList.toggle('active', el === btn);
-        });
+        saveProgress();
+        renderCatPicker();
       });
 
       startBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         startGame();
+      });
+
+      openGachaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openGacha('title');
+      });
+
+      gameoverGachaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openGacha('gameover');
+      });
+
+      pullGachaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pullGacha();
+      });
+
+      closeGachaBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeGacha();
       });
 
       retryBtn.addEventListener('click', (e) => {
@@ -949,10 +1694,18 @@
       backTitleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         state.mode = 'title';
+        state.catLane = 0;
+        state.moveTimer = 0;
+        state.dayTime = 0;
+        state.tanuki.active = false;
+        state.tanuki.peek = 0;
         state.balls = [];
         state.fallenBalls = [];
         state.catMood = 'idle';
+        moveControls.classList.add('hidden');
         gameoverOverlay.classList.add('hidden');
+        renderCatPicker();
+        updatePointUI();
         titleOverlay.classList.remove('hidden');
       });
 
@@ -966,18 +1719,47 @@
         }
       });
 
+      moveUpBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        moveCat(-1);
+      });
+
+      moveDownBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        moveCat(1);
+      });
+
       // PCクリック & スマホタップ（pointerdown で即応）
       canvas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         triggerPunch();
       });
 
+      // マウスホイールで上下移動（PC片手操作サポート）
+      let lastWheelAt = 0;
+      canvas.addEventListener('wheel', (e) => {
+        if (state.mode !== 'playing') return;
+        e.preventDefault();
+        const now = performance.now();
+        if (now - lastWheelAt < 85) return;
+        if (Math.abs(e.deltaY) < 4) return;
+        lastWheelAt = now;
+        moveCat(e.deltaY > 0 ? 1 : -1);
+      }, { passive: false });
+
       window.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' || e.code === 'Enter') {
-          if (state.mode === 'playing') {
-            e.preventDefault();
-            triggerPunch();
-          }
+        if (state.mode !== 'playing') return;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+          e.preventDefault();
+          moveCat(-1);
+        } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          e.preventDefault();
+          moveCat(1);
+        } else if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          triggerPunch();
         }
       });
 
@@ -999,6 +1781,7 @@
           }
         }
 
+        if (state.moveTimer > 0) state.moveTimer = Math.max(0, state.moveTimer - dt);
         if (state.punchTimer > 0) state.punchTimer = Math.max(0, state.punchTimer - dt);
         if (state.cooldownTimer > 0) state.cooldownTimer = Math.max(0, state.cooldownTimer - dt);
         if (state.basketBounce > 0) state.basketBounce = Math.max(0, state.basketBounce - dt * 4.5);
@@ -1013,14 +1796,80 @@
         }
 
         if (state.mode === 'playing') {
+          // 昼夜サイクル更新
+          state.dayTime += dt;
+          const day = getDayStatus();
+          if (day.phase !== state.lastDayPhase) {
+            if (day.phase === 'night') {
+              addPopup(LOGICAL_W * 0.5, 118, '🌙 夜になった！ ボールが速くなるにゃ！', '#6c8eff', 1.15);
+              sound.nightStart();
+            } else if (day.phase === 'day' && state.lastDayPhase !== 'day') {
+              addPopup(LOGICAL_W * 0.5, 118, '☀️ 朝になったにゃ！', '#f59f3d', 1.05);
+            }
+            state.lastDayPhase = day.phase;
+          }
+
+          // たぬきの出現・退場更新
+          if (state.tanuki.active) {
+            state.tanuki.timer -= dt;
+            if (state.tanuki.timer > 0.6) {
+              state.tanuki.peek = Math.min(1, state.tanuki.peek + dt * 3.2);
+            } else {
+              state.tanuki.peek = Math.max(0, state.tanuki.timer / 0.6);
+            }
+            if (state.tanuki.timer <= 0) {
+              state.tanuki.active = false;
+              state.tanuki.peek = 0;
+              state.tanuki.nextTimer = 13 + Math.random() * 6;
+            }
+          } else {
+            state.tanuki.nextTimer -= dt;
+            if (state.tanuki.nextTimer <= 0) {
+              state.tanuki.active = true;
+              state.tanuki.duration = 8.5;
+              state.tanuki.timer = 8.5;
+              state.tanuki.peek = 0;
+              sound.tanukiAppear();
+              addPopup(175, 292, '🦝 たぬきがのぞいてる！ 射程アップ!!', '#2e7d5b', 0.96);
+            }
+          }
+
+          // ボールスポーン（最上段⇔最下段はワンテンポ置いてから発射）
           state.spawnTimer -= dt;
           if (state.spawnTimer <= 0) {
-            spawnBall();
-            // 徐々にテンポアップ（最小0.72秒まで、少しランダム幅を持たせる）
-            const diff = Math.min(1, state.defeated / 40);
-            const baseInterval = 1.65 - diff * 0.78;
-            state.nextSpawnInterval = Math.max(0.7, baseInterval + (Math.random() * 0.34 - 0.17));
-            state.spawnTimer = state.nextSpawnInterval;
+            if (state.pendingJumpDelay) {
+              const targetLane = state.pendingLane;
+              state.pendingJumpDelay = false;
+              state.pendingLane = null;
+              spawnBall(targetLane);
+              state.lastBallLane = targetLane;
+
+              const diff = Math.min(1, state.defeated / 40);
+              const nightTempo = day.phase === 'night' ? 0.85 : 1.0;
+              const baseInterval = (1.65 - diff * 0.72) * nightTempo;
+              state.nextSpawnInterval = Math.max(0.62, baseInterval + (Math.random() * 0.32 - 0.16));
+              state.spawnTimer = state.nextSpawnInterval;
+            } else {
+              const nextLane = chooseNextLane();
+              const isExtremeJump =
+                (state.lastBallLane === 0 && nextLane === 2) ||
+                (state.lastBallLane === 2 && nextLane === 0);
+
+              if (isExtremeJump) {
+                state.pendingLane = nextLane;
+                state.pendingJumpDelay = true;
+                state.spawnTimer = JUMP_DELAY_SECONDS;
+              } else {
+                spawnBall(nextLane);
+                state.lastBallLane = nextLane;
+
+                const diff = Math.min(1, state.defeated / 40);
+                const nightTempo = day.phase === 'night' ? 0.85 : 1.0;
+                const baseInterval = (1.65 - diff * 0.72) * nightTempo;
+                state.nextSpawnInterval = Math.max(0.62, baseInterval + (Math.random() * 0.32 - 0.16));
+                state.spawnTimer = state.nextSpawnInterval;
+              }
+            }
           }
 
           // 飛来中のボール更新
@@ -1034,10 +1883,14 @@
             b.y += b.vy * dt;
             b.rot += b.rotSpeed * dt;
 
-            // 猫の元に到達（見逃しミス）
-            if (b.x >= MISS_X || b.x > LOGICAL_W + 30 || b.y > LOGICAL_H + 30) {
+            const hitSameCat = b.targetLane === state.catLane;
+            const limitX = hitSameCat ? b.missX : LOGICAL_W - 22;
+
+            // 猫に当たるか、右端・下端を抜けたらミス
+            if (b.x >= limitX || b.x > LOGICAL_W + 30 || b.y > LOGICAL_H + 30) {
               state.balls.splice(i, 1);
 
+              const curCat = getCatRenderPos();
               if (!b.isBonus) {
                 state.lives -= 1;
                 state.combo = 0;
@@ -1046,25 +1899,28 @@
                 state.screenShake = 6;
                 sound.miss();
 
-                // 当たって軽く跳ね返る表現
-                state.fallenBalls.push({
-                  ...b,
-                  vx: -90,
-                  vy: -80,
-                  gravity: 850,
-                  rotSpeed: -4,
-                  alpha: 0.85,
-                  bounces: 0,
-                });
-
-                addPopup(CAT_POS.x - 45, CAT_POS.y - 75, 'うにゃっ！', '#d9534f', 1.05);
+                if (hitSameCat) {
+                  // 当たって軽く跳ね返る表現
+                  state.fallenBalls.push({
+                    ...b,
+                    vx: -90,
+                    vy: -80,
+                    gravity: 850,
+                    rotSpeed: -4,
+                    alpha: 0.85,
+                    bounces: 0,
+                  });
+                  addPopup(curCat.x - 45, curCat.y - 75, 'うにゃっ！', '#d9534f', 1.05);
+                } else {
+                  addPopup(curCat.x - 40, curCat.y - 75, 'あ〜っ…', '#d9534f', 1.0);
+                }
 
                 if (state.lives <= 0) {
                   endGame();
                   break;
                 }
               } else {
-                addPopup(CAT_POS.x - 40, CAT_POS.y - 75, 'あ〜っ…', '#b8860b', 0.9);
+                addPopup(curCat.x - 40, curCat.y - 75, 'にがした…', '#b8860b', 0.9);
               }
             }
           }
@@ -1121,33 +1977,256 @@
         ctx.roundRect(x, y, w, h, r);
       }
 
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function lerpColor(hex1, hex2, t) {
+        const c1 = parseInt(hex1.slice(1), 16);
+        const c2 = parseInt(hex2.slice(1), 16);
+        const r = Math.round(lerp((c1 >> 16) & 255, (c2 >> 16) & 255, t));
+        const g = Math.round(lerp((c1 >> 8) & 255, (c2 >> 8) & 255, t));
+        const b = Math.round(lerp(c1 & 255, c2 & 255, t));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function drawWindowTanuki() {
+        const peek = state.tanuki.peek;
+        if (peek <= 0.01) return;
+
+        // 窓ガラスの内側エリアでクリップ
+        ctx.save();
+        drawRoundedRect(82, 66, 157, 187, 10);
+        ctx.clip();
+
+        const baseX = 160;
+        const baseY = 262 - peek * 74; // 下からひょっこり顔を出す
+        const sway = Math.sin(state.elapsed * 4.2) * 3.5;
+
+        ctx.translate(baseX + sway, baseY);
+
+        // しっぽ（後ろからチラッ）
+        ctx.save();
+        ctx.translate(36, 22);
+        ctx.rotate(Math.sin(state.elapsed * 5) * 0.25);
+        ctx.fillStyle = '#8b5e3c';
+        ctx.strokeStyle = '#4e3424';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 24, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#563826';
+        ctx.fillRect(-10, -8, 20, 6);
+        ctx.fillRect(-10, 4, 20, 6);
+        ctx.restore();
+
+        // 体（少しだけ見える）
+        ctx.fillStyle = '#a47148';
+        ctx.strokeStyle = '#4e3424';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, 26, 30, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // お腹の明るい毛
+        ctx.fillStyle = '#f2dec4';
+        ctx.beginPath();
+        ctx.ellipse(0, 28, 17, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 耳
+        const drawTanukiEar = (ex, ey, rot) => {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.rotate(rot);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.strokeStyle = '#4e3424';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 9, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#e8c4a4';
+          ctx.beginPath();
+          ctx.ellipse(0, 1, 4.5, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawTanukiEar(-22, -22, -0.35);
+        drawTanukiEar(22, -22, 0.35);
+
+        // 頭
+        ctx.fillStyle = '#a47148';
+        ctx.strokeStyle = '#4e3424';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 30, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // たぬきの目の周りの濃い模様
+        ctx.fillStyle = '#5c3c28';
+        ctx.beginPath();
+        ctx.ellipse(-12, -5, 9.5, 7.5, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(12, -5, 9.5, 7.5, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 口周りの明るい模様
+        ctx.fillStyle = '#f6e6cf';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 13, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // キラキラお目々
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-11.5, -5.5, 4.2, 0, Math.PI * 2);
+        ctx.arc(11.5, -5.5, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#332218';
+        ctx.beginPath();
+        ctx.arc(-11, -5, 2.5, 0, Math.PI * 2);
+        ctx.arc(12, -5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-12, -6.2, 1.1, 0, Math.PI * 2);
+        ctx.arc(11, -6.2, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 鼻とニコニコ口
+        ctx.fillStyle = '#3d281c';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 4, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#4e3424';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 5);
+        ctx.quadraticCurveTo(-3, 9, -6, 7);
+        ctx.moveTo(0, 5);
+        ctx.quadraticCurveTo(3, 9, 6, 7);
+        ctx.stroke();
+
+        // おでこの変身葉っぱ（ゆらゆら）
+        ctx.save();
+        ctx.translate(4, -27);
+        ctx.rotate(Math.sin(state.elapsed * 6) * 0.16);
+        ctx.fillStyle = '#73c66b';
+        ctx.strokeStyle = '#437d3d';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(5, -3, 9, 5, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-2, 1);
+        ctx.lineTo(10, -4);
+        ctx.stroke();
+        ctx.restore();
+
+        // 窓枠にかけた手＆振る手
+        ctx.fillStyle = '#5c3c28';
+        ctx.strokeStyle = '#4e3424';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-20, 20, 7, 5.5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(22, 15);
+        ctx.rotate(-0.4 + Math.sin(state.elapsed * 9) * 0.35);
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 6.5, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
       function drawRoomBackground() {
-        // 壁
+        const day = getDayStatus();
+        const nf = day.nightFactor;
+        const ef = day.eveningFactor;
+
+        // 壁色（昼→夕方→夜で滑らかに変化）
+        let wallTop = lerpColor('#fffaf1', '#3b4269', nf);
+        let wallBottom = lerpColor('#f9ebd9', '#4b5079', nf);
+        if (ef > 0) {
+          wallTop = lerpColor(wallTop, '#ffe1c9', ef * 0.6);
+          wallBottom = lerpColor(wallBottom, '#f4bfa8', ef * 0.6);
+        }
+
         const wallGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-        wallGrad.addColorStop(0, '#fffaf1');
-        wallGrad.addColorStop(1, '#f9ebd9');
+        wallGrad.addColorStop(0, wallTop);
+        wallGrad.addColorStop(1, wallBottom);
         ctx.fillStyle = wallGrad;
         ctx.fillRect(0, 0, LOGICAL_W, FLOOR_Y);
 
-        // 左の窓（日差しと青空）
+        // 左の窓（空のグラデーション）
         ctx.save();
         drawRoundedRect(78, 62, 165, 195, 14);
-        ctx.fillStyle = '#dff2ff';
+        let skyTop = lerpColor('#bfe7ff', '#1b264d', nf);
+        let skyBot = lerpColor('#e3f4ff', '#2c3d73', nf);
+        if (ef > 0) {
+          skyTop = lerpColor(skyTop, '#f79c7e', ef * 0.78);
+          skyBot = lerpColor(skyBot, '#ffd28e', ef * 0.78);
+        }
+        const skyGrad = ctx.createLinearGradient(0, 62, 0, 257);
+        skyGrad.addColorStop(0, skyTop);
+        skyGrad.addColorStop(1, skyBot);
+        ctx.fillStyle = skyGrad;
         ctx.fill();
+
+        // 昼の雲
+        if (nf < 0.85) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(1 - nf) * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(135, 130, 18, 0, Math.PI * 2);
+          ctx.arc(155, 124, 22, 0, Math.PI * 2);
+          ctx.arc(177, 132, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 夜の星と三日月
+        if (nf > 0.15) {
+          const stars = [[106, 94], [138, 112], [210, 92], [198, 142], [116, 178]];
+          for (let i = 0; i < stars.length; i++) {
+            const [sx, sy] = stars[i];
+            const twinkle = 0.55 + 0.45 * Math.sin(state.elapsed * 4 + i * 1.4);
+            ctx.fillStyle = `rgba(255, 248, 175, ${nf * twinkle})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // 三日月
+          ctx.save();
+          ctx.globalAlpha = nf;
+          ctx.fillStyle = '#ffe98a';
+          ctx.beginPath();
+          ctx.arc(192, 108, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = skyTop;
+          ctx.beginPath();
+          ctx.arc(199, 103, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 窓をのぞくたぬき（窓ガラスの内側、窓枠クロスの奥）
+        drawWindowTanuki();
+
+        // 窓枠＆クロス
+        ctx.strokeStyle = lerpColor('#e5c9ad', '#9e8470', nf * 0.7);
         ctx.lineWidth = 8;
-        ctx.strokeStyle = '#e5c9ad';
+        drawRoundedRect(78, 62, 165, 195, 14);
         ctx.stroke();
 
-        // 窓の中の雲
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        ctx.beginPath();
-        ctx.arc(135, 130, 18, 0, Math.PI * 2);
-        ctx.arc(155, 124, 22, 0, Math.PI * 2);
-        ctx.arc(177, 132, 16, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 窓枠クロス
-        ctx.strokeStyle = '#e5c9ad';
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(160, 62);
@@ -1156,9 +2235,11 @@
         ctx.lineTo(243, 160);
         ctx.stroke();
 
-        // 優しい光の帯
+        // 窓からの光（昼は暖かい日差し、夜は淡い月光）
+        const sunAlpha = lerp(0.34, 0.14, nf);
+        const lightColor = nf > 0.5 ? `rgba(175, 200, 255, ${sunAlpha})` : `rgba(255, 246, 204, ${sunAlpha})`;
         const sunGrad = ctx.createLinearGradient(100, 100, 480, FLOOR_Y);
-        sunGrad.addColorStop(0, 'rgba(255, 246, 204, 0.34)');
+        sunGrad.addColorStop(0, lightColor);
         sunGrad.addColorStop(1, 'rgba(255, 246, 204, 0)');
         ctx.fillStyle = sunGrad;
         ctx.beginPath();
@@ -1170,13 +2251,41 @@
         ctx.fill();
         ctx.restore();
 
+        // たぬき登場中の案内バッジ（窓の下・HUDと重ならない位置）
+        if (state.tanuki.active && state.tanuki.peek > 0.2) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, state.tanuki.peek * 1.3);
+          drawRoundedRect(66, 266, 189, 28, 14);
+          ctx.fillStyle = '#e9f9ef';
+          ctx.fill();
+          ctx.strokeStyle = '#53b882';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.fillStyle = '#1f6b43';
+          ctx.font = '800 13px "Hiragino Maru Gothic ProN", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🦝 たぬきタイム 射程UP!', 160.5, 285);
+          ctx.restore();
+        }
+
+        // 夜の暖かい間接照明（キャットタワー側が見やすいようにほんのり照らす）
+        if (nf > 0.08) {
+          ctx.save();
+          const lampGrad = ctx.createRadialGradient(730, 180, 20, 730, 220, 320);
+          lampGrad.addColorStop(0, `rgba(255, 226, 168, ${0.34 * nf})`);
+          lampGrad.addColorStop(1, 'rgba(255, 226, 168, 0)');
+          ctx.fillStyle = lampGrad;
+          ctx.fillRect(360, 0, 600, FLOOR_Y);
+          ctx.restore();
+        }
+
         // 壁の額縁（小さな肉球アート）
         ctx.save();
         drawRoundedRect(345, 92, 74, 86, 8);
-        ctx.fillStyle = '#fffdf8';
+        ctx.fillStyle = lerpColor('#fffdf8', '#c9c2d1', nf * 0.5);
         ctx.fill();
         ctx.lineWidth = 4;
-        ctx.strokeStyle = '#d7b494';
+        ctx.strokeStyle = lerpColor('#d7b494', '#947c6e', nf * 0.6);
         ctx.stroke();
         ctx.fillStyle = '#f4a8a8';
         ctx.beginPath();
@@ -1191,7 +2300,7 @@
         ctx.save();
         const potX = 310;
         const potY = FLOOR_Y;
-        ctx.fillStyle = '#8ec58e';
+        ctx.fillStyle = lerpColor('#8ec58e', '#557e68', nf * 0.65);
         const leaves = [
           [-18, -72, -0.5, 14, 34],
           [0, -84, 0.05, 15, 38],
@@ -1209,7 +2318,7 @@
           ctx.restore();
         }
         // 植木鉢
-        ctx.fillStyle = '#d98a6c';
+        ctx.fillStyle = lerpColor('#d98a6c', '#9d665b', nf * 0.6);
         ctx.beginPath();
         ctx.moveTo(potX - 24, potY - 40);
         ctx.lineTo(potX + 24, potY - 40);
@@ -1218,18 +2327,18 @@
         ctx.closePath();
         ctx.fill();
         drawRoundedRect(potX - 27, potY - 46, 54, 10, 4);
-        ctx.fillStyle = '#e59b7d';
+        ctx.fillStyle = lerpColor('#e59b7d', '#ac7468', nf * 0.6);
         ctx.fill();
         ctx.restore();
 
         // 巾木
-        ctx.fillStyle = '#e4cab1';
+        ctx.fillStyle = lerpColor('#e4cab1', '#8e7c77', nf * 0.65);
         ctx.fillRect(0, FLOOR_Y - 10, LOGICAL_W, 10);
 
         // フローリング
         const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, LOGICAL_H);
-        floorGrad.addColorStop(0, '#e6c39c');
-        floorGrad.addColorStop(1, '#d3aa7e');
+        floorGrad.addColorStop(0, lerpColor('#e6c39c', '#987c6c', nf * 0.65));
+        floorGrad.addColorStop(1, lerpColor('#d3aa7e', '#82695b', nf * 0.65));
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, FLOOR_Y, LOGICAL_W, LOGICAL_H - FLOOR_Y);
 
@@ -1245,11 +2354,11 @@
 
         // パステルラグ
         ctx.save();
-        ctx.fillStyle = '#fce3d7';
-        ctx.strokeStyle = '#f5cab8';
+        ctx.fillStyle = lerpColor('#fce3d7', '#bfa7a7', nf * 0.55);
+        ctx.strokeStyle = lerpColor('#f5cab8', '#a89092', nf * 0.55);
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.ellipse(475, FLOOR_Y + 30, 210, 22, 0, 0, Math.PI * 2);
+        ctx.ellipse(455, FLOOR_Y + 30, 200, 22, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
@@ -1317,7 +2426,7 @@
         // 影
         ctx.fillStyle = 'rgba(90, 66, 54, 0.14)';
         ctx.beginPath();
-        ctx.ellipse(825, FLOOR_Y + 4, 105, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(804, FLOOR_Y + 4, 105, 13, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // 麻紐ポール描画ヘルパー
@@ -1338,56 +2447,56 @@
           ctx.stroke();
         };
 
-        // ポール
-        drawPost(785, 368, FLOOR_Y - 12);
-        drawPost(868, 296, FLOOR_Y - 12);
-        drawPost(822, 232, 368);
+        // ポール（下段・中段・上段をつなぐ）
+        drawPost(768, 382, FLOOR_Y - 12);
+        drawPost(846, 300, FLOOR_Y - 12);
+        drawPost(804, 214, 370);
 
         // 土台
-        drawRoundedRect(732, FLOOR_Y - 22, 186, 24, 10);
+        drawRoundedRect(712, FLOOR_Y - 22, 186, 24, 10);
         ctx.fillStyle = '#f5e4d3';
         ctx.fill();
         ctx.strokeStyle = '#cfb49a';
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // 下段ステップ（左）
-        drawRoundedRect(722, 358, 120, 20, 10);
-        ctx.fillStyle = '#fff5ea';
+        // 下段ステップ（lane 2: catY=372）
+        drawRoundedRect(704, 370, 128, 20, 10);
+        ctx.fillStyle = state.catLane === 2 ? '#ffeede' : '#fff5ea';
         ctx.fill();
         ctx.stroke();
 
-        // 中段ステップ（右）
-        drawRoundedRect(796, 288, 116, 20, 10);
-        ctx.fillStyle = '#fff5ea';
+        // 中段ステップ（lane 1: catY=290）
+        drawRoundedRect(758, 288, 126, 20, 10);
+        ctx.fillStyle = state.catLane === 1 ? '#ffeede' : '#fff5ea';
         ctx.fill();
         ctx.stroke();
 
-        // 最上段のふかふかベッド台座
-        drawRoundedRect(752, 224, 134, 22, 11);
+        // 最上段のふかふかベッド台座（lane 0: catY=204）
+        drawRoundedRect(732, 202, 134, 22, 11);
         ctx.fillStyle = '#fff8f0';
         ctx.fill();
         ctx.stroke();
 
         // ベッドのフチ（ピンクベージュのクッション）
-        drawRoundedRect(758, 214, 122, 16, 8);
+        drawRoundedRect(738, 192, 122, 16, 8);
         ctx.fillStyle = '#fbd4c9';
         ctx.fill();
         ctx.strokeStyle = '#dba89b';
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // ぶら下がりポンポンおもちゃ（中段の下）
+        // ぶら下がりポンポンおもちゃ（下段の下）
         const swing = Math.sin(state.elapsed * 2.4) * 5;
         ctx.strokeStyle = '#c9a98c';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(745, 378);
-        ctx.lineTo(745 + swing, 412);
+        ctx.moveTo(726, 390);
+        ctx.lineTo(726 + swing, 422);
         ctx.stroke();
         ctx.fillStyle = '#ffb5c2';
         ctx.beginPath();
-        ctx.arc(745 + swing, 416, 9, 0, Math.PI * 2);
+        ctx.arc(726 + swing, 426, 9, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -1396,54 +2505,65 @@
       function drawPunchZone() {
         if (state.mode === 'title') return;
 
+        const zone = getPunchZone();
+
         // ボールが近くにいたらゾーンを少し明るく
         let nearBall = false;
         for (const b of state.balls) {
-          const d = Math.hypot(b.x - PUNCH_ZONE.x, b.y - PUNCH_ZONE.y);
-          if (d <= PUNCH_ZONE.r + b.radius * 0.7) {
+          const d = Math.hypot(b.x - zone.x, b.y - zone.y);
+          if (d <= zone.r + b.radius * 0.7) {
             nearBall = true;
             break;
           }
         }
 
         ctx.save();
-        ctx.translate(PUNCH_ZONE.x, PUNCH_ZONE.y);
+        ctx.translate(zone.x, zone.y);
 
         // 外側のリング
         const flash = state.zoneFlash;
+        if (zone.boosted) {
+          ctx.fillStyle = 'rgba(116, 214, 158, 0.14)';
+          ctx.beginPath();
+          ctx.arc(0, 0, zone.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
         if (nearBall || flash > 0) {
           ctx.fillStyle = flash > 0
             ? `rgba(255, 160, 122, ${0.22 * flash})`
             : 'rgba(255, 200, 120, 0.16)';
           ctx.beginPath();
-          ctx.arc(0, 0, PUNCH_ZONE.r, 0, Math.PI * 2);
+          ctx.arc(0, 0, zone.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        const isNight = getDayStatus().phase === 'night';
         ctx.setLineDash([8, 7]);
-        ctx.lineDashOffset = -state.elapsed * 18;
+        ctx.lineDashOffset = -state.elapsed * (zone.boosted ? 28 : 18);
         ctx.strokeStyle = nearBall
-          ? 'rgba(255, 118, 92, 0.85)'
-          : 'rgba(166, 128, 106, 0.45)';
-        ctx.lineWidth = nearBall ? 3 : 2.2;
+          ? 'rgba(255, 118, 92, 0.92)'
+          : (zone.boosted
+            ? 'rgba(72, 185, 122, 0.85)'
+            : (isNight ? 'rgba(255, 232, 185, 0.55)' : 'rgba(166, 128, 106, 0.45)'));
+        ctx.lineWidth = nearBall || zone.boosted ? 3 : 2.2;
         ctx.beginPath();
-        ctx.arc(0, 0, PUNCH_ZONE.r, 0, Math.PI * 2);
+        ctx.arc(0, 0, zone.r, 0, Math.PI * 2);
         ctx.stroke();
 
         // ジャスト中心の目安円
         ctx.setLineDash([]);
         ctx.strokeStyle = nearBall
-          ? 'rgba(255, 140, 105, 0.55)'
-          : 'rgba(166, 128, 106, 0.22)';
+          ? 'rgba(255, 140, 105, 0.65)'
+          : (isNight ? 'rgba(255, 232, 185, 0.3)' : 'rgba(166, 128, 106, 0.22)');
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(0, 0, PUNCH_ZONE.perfectR, 0, Math.PI * 2);
+        ctx.arc(0, 0, zone.perfectR, 0, Math.PI * 2);
         ctx.stroke();
 
         // 中央の薄い肉球マーク
         ctx.fillStyle = nearBall
-          ? 'rgba(255, 130, 110, 0.42)'
-          : 'rgba(180, 142, 120, 0.2)';
+          ? 'rgba(255, 130, 110, 0.45)'
+          : (isNight ? 'rgba(255, 230, 195, 0.26)' : 'rgba(180, 142, 120, 0.2)');
         ctx.beginPath();
         ctx.ellipse(0, 3, 7.5, 6, 0, 0, Math.PI * 2);
         ctx.arc(-8, -5, 2.8, 0, Math.PI * 2);
@@ -1454,10 +2574,10 @@
         // 空振りクールダウンインジケータ（短い硬直の見える化）
         if (state.cooldownTimer > 0 && state.lastPunchMissed) {
           const ratio = state.cooldownTimer / state.cooldownMax;
-          ctx.strokeStyle = 'rgba(130, 104, 92, 0.55)';
+          ctx.strokeStyle = 'rgba(130, 104, 92, 0.65)';
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.arc(0, 0, PUNCH_ZONE.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.arc(0, 0, zone.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
           ctx.stroke();
         }
 
@@ -1468,9 +2588,10 @@
         const pal = CAT_PALETTES[state.catType] || CAT_PALETTES.calico;
         const t = state.elapsed;
         const bob = state.catMood === 'tired' ? 2 : Math.sin(t * 3.1) * 1.8;
+        const curCat = getCatRenderPos();
 
         ctx.save();
-        ctx.translate(CAT_POS.x, CAT_POS.y + bob);
+        ctx.translate(curCat.x, curCat.y + bob);
 
         // しっぽ（ゆらゆら）
         ctx.save();
@@ -1528,6 +2649,24 @@
         ctx.beginPath();
         ctx.ellipse(-6, -20, 12, 17, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        // 首輪と鈴（さくら猫・招き金猫）
+        if (pal.collar) {
+          ctx.strokeStyle = pal.collar;
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(-2, -48, 19, 0.42, Math.PI - 0.52);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffe055';
+          ctx.strokeStyle = '#5a4236';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(-5, -31, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
 
         // 後ろ側（右）の前足
         ctx.fillStyle = pal.paw;
@@ -1623,6 +2762,14 @@
         ctx.ellipse(11, 5, 4.5, 2.8, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // シャム猫のポイントマスク
+        if (pal.pointMask) {
+          ctx.fillStyle = pal.pointMask;
+          ctx.beginPath();
+          ctx.ellipse(-2, 4, 12, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         // 目（表情に応じて変える）
         const eyeY = -1;
         if (state.catMood === 'hurt') {
@@ -1708,10 +2855,11 @@
         const shoulderY = -33;
         if (state.punchTimer > 0) {
           // 0 -> 1 -> 0 の伸びカーブ
+          const zone = getPunchZone();
           const p = 1 - state.punchTimer / PUNCH_ANIM_DURATION;
           const reach = Math.sin(p * Math.PI);
-          const targetRelX = (PUNCH_ZONE.x - CAT_POS.x) * reach;
-          const targetRelY = (PUNCH_ZONE.y - (CAT_POS.y + bob)) * reach;
+          const targetRelX = (zone.x + state.punchTargetOffsetX - curCat.x) * reach;
+          const targetRelY = (zone.y + state.punchTargetOffsetY - (curCat.y + bob)) * reach;
 
           // 腕の線
           ctx.strokeStyle = '#5a4236';
@@ -1842,6 +2990,27 @@
         ctx.stroke();
 
         ctx.restore();
+
+        // ボールのポイント表示（回転しない見やすいバッジ）
+        if (b.points) {
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          const bx = b.x + b.radius * 0.68;
+          const by = b.y - b.radius * 0.72;
+          drawRoundedRect(bx - 16, by - 9, 32, 18, 9);
+          ctx.fillStyle = b.kind === 'gold' ? '#ffe066' : '#fff8e1';
+          ctx.fill();
+          ctx.strokeStyle = '#c88a1e';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.fillStyle = '#6e4200';
+          ctx.font = '800 10.5px "Hiragino Maru Gothic ProN", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${b.points}P`, bx, by + 0.5);
+          ctx.restore();
+        }
       }
 
       function drawParticlesAndPopups() {
@@ -1923,7 +3092,7 @@
         ctx.save();
 
         // 左上：ライフ（お魚アイコン）
-        drawRoundedRect(14, 12, 204, 44, 22);
+        drawRoundedRect(14, 12, 192, 44, 22);
         ctx.fillStyle = 'rgba(255, 250, 243, 0.9)';
         ctx.fill();
         ctx.strokeStyle = '#e6d3c1';
@@ -1931,37 +3100,66 @@
         ctx.stroke();
 
         for (let i = 0; i < MAX_LIVES; i++) {
-          drawFishIcon(38 + i * 38, 34, i < state.lives);
+          drawFishIcon(34 + i * 36, 34, i < state.lives);
         }
 
-        // 中央上：スコア & コンボ
-        drawRoundedRect(350, 12, 260, 46, 23);
-        ctx.fillStyle = 'rgba(255, 250, 243, 0.92)';
+        // 所持ポイント表示ピル
+        drawRoundedRect(214, 14, 118, 40, 20);
+        ctx.fillStyle = 'rgba(255, 243, 214, 0.94)';
         ctx.fill();
-        ctx.strokeStyle = '#e6d3c1';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#e8c068';
+        ctx.lineWidth = 2.3;
         ctx.stroke();
 
-        ctx.fillStyle = '#8c6d5c';
+        ctx.fillStyle = '#7c4d0c';
+        ctx.font = '800 13px "Hiragino Maru Gothic ProN", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🪙 ${totalPoints.toLocaleString()}P`, 273, 39);
+
+        // 中央上：スコア & コンボ
+        const boostActive = isTanukiBonusActive();
+        drawRoundedRect(342, 12, 274, 46, 23);
+        ctx.fillStyle = 'rgba(255, 250, 243, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = boostActive ? '#53b882' : '#e6d3c1';
+        ctx.lineWidth = boostActive ? 3 : 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = boostActive ? '#1f6b43' : '#8c6d5c';
         ctx.font = '700 12px "Hiragino Maru Gothic ProN", sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('SCORE', 372, 30);
+        ctx.fillText(boostActive ? 'SCORE (🦝射程UP!)' : 'SCORE', 364, 30);
 
         ctx.fillStyle = '#5a4236';
         ctx.font = '800 22px "Hiragino Maru Gothic ProN", sans-serif';
-        ctx.fillText(state.score.toLocaleString(), 372, 50);
+        ctx.fillText(state.score.toLocaleString(), 364, 50);
 
         if (state.combo >= 2) {
           ctx.textAlign = 'right';
           ctx.fillStyle = '#ff6d59';
           ctx.font = '800 18px "Hiragino Maru Gothic ProN", sans-serif';
-          ctx.fillText(`${state.combo} コンボ!`, 592, 42);
+          ctx.fillText(`${state.combo} コンボ!`, 598, 42);
         } else {
           ctx.textAlign = 'right';
           ctx.fillStyle = '#a08474';
           ctx.font = '700 12px "Hiragino Maru Gothic ProN", sans-serif';
-          ctx.fillText(`BEST ${highScore.toLocaleString()}`, 592, 40);
+          ctx.fillText(`BEST ${highScore.toLocaleString()}`, 598, 40);
         }
+
+        // 時間帯表示ピル（昼・夕方・夜 スピードUP）
+        const day = getDayStatus();
+        const isNight = day.phase === 'night';
+        drawRoundedRect(634, 14, 146, 38, 19);
+        ctx.fillStyle = isNight ? 'rgba(43, 52, 92, 0.9)' : 'rgba(255, 250, 243, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = isNight ? '#7f9cff' : '#e6d3c1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = isNight ? '#ffe98a' : '#5a4236';
+        ctx.font = '800 13px "Hiragino Maru Gothic ProN", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(day.label, 707, 38);
 
         ctx.restore();
       }
